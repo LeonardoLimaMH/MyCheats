@@ -1,14 +1,14 @@
 # MyCheats
 
-Meus cheats de PS4 em JSON, no formato do menu do [GoldHEN](https://github.com/GoldHEN/GoldHEN), feitos com o
+Meus cheats, organizados por `Console/código do jogo`. Os de PS4 são em JSON, no formato do menu do [GoldHEN](https://github.com/GoldHEN/GoldHEN), feitos com o
 [PS4-CHEAT-MCP](https://github.com/LeonardoLimaMH/PS4-CHEAT-MCP).
 
 **Use só em jogos seus e offline.**
 
-## Jogos
+## Jogos de PS4
 
 ### STAR WARS Jedi: Survivor
-Arquivo: [`json/CUSA33778_01.03.json`](json/CUSA33778_01.03.json) (CUSA33778, **somente** versão 01.03)
+Arquivo: [`PS4/CUSA33778/CUSA33778_01.03.json`](PS4/CUSA33778/CUSA33778_01.03.json) (CUSA33778, **somente** versão 01.03)
 
 | Cheat | O que faz |
 |---|---|
@@ -21,7 +21,7 @@ Todos foram testados no console pelo menu do GoldHEN. Nenhum precisa de "Master 
 - Não ligue o "10 Skill Points" junto com o "99 Skill Points" de outros arquivos: os dois alteram o mesmo trecho.
 - Desligue o "Infinite Jumps" em cenas, chefes e trechos roteirizados. Dá para sair do mapa.
 
-## Como usar
+## Como usar no PS4
 1. Ative o FTP do GoldHEN (porta 2121).
 2. Veja se já existe `/data/GoldHEN/cheats/json/CUSAxxxxx_VV.VV.json` no console.
    - **Não existe:** envie o arquivo deste repositório para essa pasta.
