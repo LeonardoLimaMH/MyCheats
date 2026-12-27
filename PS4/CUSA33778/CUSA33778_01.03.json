@@ -54,6 +54,23 @@
           "off": "498B4D00483B4DD0"
         }
       ]
+    },
+    {
+      "name": "20 Priorite Shards",
+      "description": "Keeps shop currency (Priorite Shards and other shop balances) at 20 or more. Purchases are real: turning it off may leave a negative balance. Made with ps4-cheat-mcp.",
+      "type": "checkbox",
+      "memory": [
+        {
+          "offset": "431B9A0",
+          "on": "498B46104885C074528B40184189C041C1E81041B950A269054F8B04C10FB7C04D8D0440410FB700C1E80683F816752B48B8557064617465204349394002751B48B87920416D6F756E7449394010750B8339147D06C70114000000E9880A2EFE",
+          "off": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "offset": "2BC2B98",
+          "on": "E8038E7501",
+          "off": "E8EB98A3FF"
+        }
+      ]
     }
   ],
   "credits": [
