@@ -1,0 +1,62 @@
+{
+  "name": "STAR WARS Jedi Survivor",
+  "id": "CUSA33778",
+  "version": "01.03",
+  "process": "eboot.bin",
+  "mods": [
+    {
+      "name": "10 Skill Points",
+      "description": "Refills skill points to 10 whenever you have fewer. Do not enable together with 99 Skill Points (same hook). Made with ps4-cheat-mcp.",
+      "type": "checkbox",
+      "memory": [
+        {
+          "offset": "431B900",
+          "on": "41817F4C4C010000751F813BF00EF00475174963474C4801C3833B0A7D06C7030A000000E9BD5B1AFD4963474C4801C3E9B15B1AFD",
+          "off": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "offset": "14C14DF",
+          "on": "E91CA4E5029090",
+          "off": "4963474C4801C3"
+        }
+      ]
+    },
+    {
+      "name": "Infinite Jumps",
+      "description": "Keep pressing jump in the air after a double jump. Requires the double jump ability. Turn off for cutscenes and scripted sections. Made with ps4-cheat-mcp.",
+      "type": "checkbox",
+      "memory": [
+        {
+          "offset": "431B980",
+          "on": "488B8328160000F6402F02740480482904E948843EFC",
+          "off": "00000000000000000000000000000000000000000000"
+        },
+        {
+          "offset": "703DD7",
+          "on": "E9A47BC1039090",
+          "off": "488B8328160000"
+        }
+      ]
+    },
+    {
+      "name": "Infinite Stims",
+      "description": "Healing stims refill to your current maximum. Does not need the Master Code. Made with ps4-cheat-mcp.",
+      "type": "checkbox",
+      "memory": [
+        {
+          "offset": "431B800",
+          "on": "41817F4CA0040000751E488D0D87BC4D0048398B60FBFFFF750E817B349A99193E75058B4BFC890B498B4D00483B4DD0E9CC5C1AFD",
+          "off": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "offset": "14C14F9",
+          "on": "E902A3E502909090",
+          "off": "498B4D00483B4DD0"
+        }
+      ]
+    }
+  ],
+  "credits": [
+    "LeonardoLimaMH"
+  ]
+}
