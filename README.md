@@ -30,7 +30,7 @@ testados pelo menu do GoldHEN. O "20 Shop Currency" foi testado aplicado direto 
 - Desligue o "Infinite Jumps" em cenas, chefes e trechos roteirizados. Dá para sair do mapa.
 
 ## Mod menu
-[`PS4/CUSA33778/modmenu`](PS4/CUSA33778/modmenu): os cheats de Jedi: Survivor em um menu dentro do jogo (L3 + R3).
+[`PS4/CUSA33778/modmenu`](PS4/CUSA33778/modmenu): os cheats de Jedi: Survivor em um menu dentro do jogo (L2 + R2 + L3 + R3), com teleporte e viagem rápida.
 
 ## Como usar no PS4
 1. Ative o FTP do GoldHEN (porta 2121).

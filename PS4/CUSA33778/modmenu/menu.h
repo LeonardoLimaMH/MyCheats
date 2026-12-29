@@ -6,11 +6,14 @@ struct patch { uint64_t addr; const uint8_t *on, *off; uint32_t len; int cave; }
 struct set { const struct patch *p; int n; };
 struct item { int page; const char *name; int nv; const char *label[3]; struct set v[3]; int mc, keep; };
 #include "cheats.h"
-#define NPAGES 3
-static const char *PAGES[NPAGES] = {"Jogo", "Combate", "Sistema"};
+#define NPAGES 4
+static const char *PAGES[NPAGES] = {"Jogo", "Combate", "Sistema", "Local"};
 
 #define BTN_L3 0x0002u
 #define BTN_R3 0x0004u
+#define BTN_L2 0x0100u
+#define BTN_R2 0x0200u
+#define BTN_COMBO (BTN_L2 | BTN_R2 | BTN_L3 | BTN_R3)  // abre e fecha o menu
 #define BTN_UP 0x0010u
 #define BTN_RIGHT 0x0020u
 #define BTN_DOWN 0x0040u
@@ -19,6 +22,8 @@ static const char *PAGES[NPAGES] = {"Jogo", "Combate", "Sistema"};
 #define BTN_R1 0x0800u
 #define BTN_CIRCLE 0x2000u
 #define BTN_CROSS 0x4000u
+
+#include "local.h"
 
 static int matches(uint64_t addr, const uint8_t *want, uint32_t len) {
     uint8_t cur[256];
@@ -71,8 +76,10 @@ static int set_state(const struct item *it, int t) {
 
 static int menu_open, page, cursor, remember = 1, pending;
 static uint32_t previous;
+static int swallow;  // esconde do jogo os botoes ate serem soltos
 static int page_size(int pg) {
     if (pg == 2) return 2;
+    if (pg == 3) return LOCAL_ROWS;
     int n = 0;
     for (int i = 0; i < NITEMS; i++) n += ITEMS[i].page == pg;
     return n;
@@ -83,6 +90,7 @@ static const struct item *item_at(int pg, int k) {
 }
 static void line(char *out, int size, int k) {
     if (page == 2) { if (k == 0) snprintf(out, size, "Desligar tudo"); else snprintf(out, size, "Lembrar opções [%s]", remember ? "ON" : "OFF"); return; }
+    if (page == 3) { char v[16]; local_value(v, sizeof(v), k); snprintf(out, size, "%s [%s]", local_name(k), v); return; }
     const struct item *it = item_at(page, k);
     int s = state(it);
     snprintf(out, size, "%s [%s]", it->name, s ? it->label[s - 1] : "OFF");
@@ -98,6 +106,12 @@ static void refresh_view(void) {
             snprintf(view.name[k], sizeof(view.name[k]), "%s", k ? "Lembrar opções" : "Desligar tudo");
             snprintf(view.value[k], sizeof(view.value[k]), "%s", k ? (remember ? "ON" : "OFF") : "");
             view.on[k] = k && remember;
+            continue;
+        }
+        if (page == 3) {
+            snprintf(view.name[k], sizeof(view.name[k]), "%s", local_name(k));
+            local_value(view.value[k], sizeof(view.value[k]), k);
+            view.on[k] = k == 0 || (k < 3 && spots[slot].used) || (k == 3 && armed);
             continue;
         }
         const struct item *it = item_at(page, k);
@@ -146,6 +160,11 @@ static void change(int dir) {  // dir: 0 = X (liga/desliga), 1 = direita, -1 = e
         else { remember = !remember; save(); show(); }
         return;
     }
+    if (page == 3) {
+        local_change(cursor, dir);
+        if (cursor == TRAVEL_ROW && !dir) { menu_open = 0; swallow = 1; return; }  // o mapa precisa dos botoes
+        show(); return;
+    }
     const struct item *it = item_at(page, cursor);
     int s = state(it);
     int t = dir == 0 ? (s ? 0 : 1) : (s + dir + it->nv + 1) % (it->nv + 1);
@@ -156,14 +175,17 @@ static void change(int dir) {  // dir: 0 = X (liga/desliga), 1 = direita, -1 = e
 // recebe os botoes lidos e diz se o jogo deve ignora-los
 static int menu_input(uint32_t buttons) {
     uint32_t pressed = buttons & ~previous;
-    int combo = (buttons & (BTN_L3 | BTN_R3)) == (BTN_L3 | BTN_R3) && (pressed & (BTN_L3 | BTN_R3));
+    int combo = (buttons & BTN_COMBO) == BTN_COMBO && (pressed & BTN_COMBO);
     previous = buttons;
+    if (swallow) { if (buttons) return 1; swallow = 0; }
     if (combo) {
         menu_open = !menu_open;
+        swallow = 1;  // o jogo nao recebe os quatro botoes ainda apertados
         if (menu_open) show(); else if (!panel_frames) notify("Jedi Menu fechado");
         return 1;
     }
     if (!menu_open) return 0;
+    if (pressed & ~BTN_CROSS) armed = 0;  // qualquer outro botao cancela a confirmacao
     int n = page_size(page);
     if (pressed & BTN_UP) { cursor = (cursor + n - 1) % n; show(); }
     else if (pressed & BTN_DOWN) { cursor = (cursor + 1) % n; show(); }

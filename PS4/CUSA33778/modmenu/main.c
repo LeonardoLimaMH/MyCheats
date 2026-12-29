@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include <orbis/libkernel.h>
 #include <Common.h>
 #include <Patcher.h>
@@ -14,7 +15,7 @@
 attr_public const char *g_pluginName = "jedi_menu";
 attr_public const char *g_pluginDesc = "Mod menu for STAR WARS Jedi: Survivor";
 attr_public const char *g_pluginAuth = "LeonardoLimaMH";
-attr_public uint32_t g_pluginVersion = 0x00000400;
+attr_public uint32_t g_pluginVersion = 0x00000800;
 
 static void notify(const char *text) {
     OrbisNotificationRequest n;
@@ -51,6 +52,90 @@ static void cfg_save(int remember, int pending, const int *st, int n) {
     fclose(f);
 }
 
+// Personagem e salvamento (CUSA33778 01.03). hud e a HUD do quadro atual.
+#define TELEPORT_TO 0x45329cULL      // funcao virtual TeleportTo do personagem (entrada 0x588 da tabela)
+#define SAVE_CHECKPOINT 0xb7453cULL  // RsSaveGameBlueprintLibrary::SaveCheckpoint(contexto, transform)
+struct ftransform { float rot[4], pos[4], scale[4]; } __attribute__((aligned(16)));
+static void *hud;
+static int move_ok, travel_ok;  // os enderecos conferiram ao carregar
+#define PTR(base, off) (*(char **)((char *)(base) + (off)))
+static char *controller(void) { return hud ? PTR(hud, 0x248) : 0; }
+static char *hero(void) {
+    char *pc = controller();
+    char *pawn = pc ? PTR(pc, 0x2c8) : 0;
+    if (!move_ok || !pawn || *(uint64_t *)(PTR(pawn, 0) + 0x588) != TELEPORT_TO) return 0;  // montaria ou veiculo
+    return pawn;
+}
+static int player_pos(float pos[3], float *yaw, uint64_t *world) {
+    char *pawn = hero();
+    char *root = pawn ? PTR(pawn, 0x160) : 0;
+    char *level = pawn ? PTR(pawn, 0x20) : 0;
+    if (!root || !level) return -1;
+    memcpy(pos, root + 0x260, 12);
+    *yaw = *(float *)(controller() + 0x2b4);
+    *world = (uint64_t)PTR(level, 0x20);
+    return 0;
+}
+static int do_teleport(const float pos[3], float yaw) {
+    char *pawn = hero();
+    if (!pawn) return -1;
+    float p[3] = {pos[0], pos[1], pos[2]}, rot[3] = {0, yaw, 0};
+    return ((uint8_t (*)(void *, const float *, const float *, int, int))TELEPORT_TO)(pawn, p, rot, 0, 0) ? 0 : -1;
+}
+static int do_save(const float pos[3], float yaw) {
+    if (!hero()) return -1;
+    float half = yaw * 0.00872664626f;  // metade do angulo, em radianos
+    struct ftransform t = {{0, 0, sinf(half), cosf(half)}, {pos[0], pos[1], pos[2], 0}, {1, 1, 1, 0}};
+    ((void (*)(void *, struct ftransform))SAVE_CHECKPOINT)(controller(), t);
+    return 0;
+}
+
+// Viagem rapida: chama OpenFastTravelMenu do gerenciador do jogo, a mesma funcao do ponto de meditacao.
+// Tudo e procurado pelo nome a cada pedido, porque os enderecos mudam a cada abertura e a cada mapa.
+#define OBJECTS 0x56b4788ULL       // GUObjectArray: blocos de 65536 itens de 24 bytes; total em +20
+#define NAME_BLOCKS 0x569a250ULL   // FNamePool
+#define ACTOR_VTABLE 0x4efec08ULL  // tabela de um AActor comum (o gerenciador e um Blueprint de Actor)
+#define PROCESS_EVENT 0x238        // entrada de ProcessEvent na tabela
+static int name_is(const char *obj, const char *want) {
+    uint32_t id = *(const uint32_t *)(obj + 0x18);
+    const char *block = ((const char **)NAME_BLOCKS)[id >> 16];
+    if (!block) return 0;
+    const char *entry = block + 2 * (id & 0xffff);
+    uint16_t head = *(const uint16_t *)entry;
+    size_t len = strlen(want);
+    return !(head & 1) && (size_t)(head >> 6) == len && !memcmp(entry + 2, want, len);
+}
+static char *find_manager(void) {
+    char **blocks = *(char ***)OBJECTS;
+    int total = *(const int *)(OBJECTS + 20);
+    if (!blocks || total <= 0 || total > 4000000) return 0;
+    for (int i = 0; i < total; i++) {
+        char *o = *(char **)(blocks[i >> 16] + 24 * (size_t)(i & 0xffff));
+        if (!o || *(uint64_t *)o != ACTOR_VTABLE || (*(uint32_t *)(o + 8) & 0x30)) continue;  // ignora os modelos
+        if (name_is(PTR(o, 0x10), "BP_FastTravel_Manager_C")) return o;
+    }
+    return 0;
+}
+static int do_travel(void) {
+    if (!travel_ok || !hero()) return -1;
+    char *manager = find_manager();
+    if (!manager) return -1;
+    char *func = PTR(PTR(manager, 0x10), 0x48);  // funcoes da classe
+    while (func && !name_is(func, "OpenFastTravelMenu")) func = PTR(func, 0x28);
+    if (!func) return -1;
+    // ponto de partida: o atual, se ainda estiver carregado; senao, o primeiro carregado
+    void **points = (void **)PTR(manager, 0x260);
+    int n = *(int *)(manager + 0x268);
+    if (!points || n <= 0 || n > 1000) return -1;
+    void *current = PTR(manager, 0x330), *point = points[0];
+    for (int i = 0; i < n; i++) if (points[i] == current) point = current;
+    struct { void *current; uint8_t debug; uint8_t locals[55]; } params = {point, 0, {0}};
+    uint64_t call = *(uint64_t *)(PTR(manager, 0) + PROCESS_EVENT);
+    if (call < 0x400000 || call >= 0x471c000) return -1;
+    ((void (*)(void *, void *, void *))call)(manager, func, &params);
+    return 0;
+}
+
 #include "menu.h"
 
 // Funcoes do proprio jogo (CUSA33778 01.03). HUD_SLOT e a entrada de PostRender na tabela da classe HUD.
@@ -58,7 +143,6 @@ static void cfg_save(int remember, int pending, const int *st, int n) {
 #define POST_RENDER 0x2bad3f8ULL
 #define DRAW_RECT 0x2bb0a10ULL
 #define DRAW_TEXT 0x2bafbf0ULL
-static void *hud;  // a HUD do quadro atual
 struct color;
 struct fstring;
 static void draw_rect(struct color c, float x, float y, float w, float h);
@@ -80,6 +164,7 @@ ALIGN static void post_render_hook(void *self) {
     if (!*(void **)((char *)self + 0x298)) return;  // sem Canvas nao ha onde desenhar
     hud = self;
     panel_frames++;
+    if (local_frame() && menu_open) refresh_view();
     if (menu_open) draw_panel();
 }
 // troca a entrada da tabela so se o jogo for exatamente o esperado
@@ -97,6 +182,7 @@ static void filter(ScePadData *d) {
     if (reads < 3600 && ++reads == 3600) settled();  // cerca de um minuto de jogo
     if (menu_input(d->buttons)) {  // menu aberto: o jogo nao recebe botoes nem analogicos
         d->buttons = 0;
+        d->analogButtons.l2 = d->analogButtons.r2 = 0;
         d->leftStick.x = d->leftStick.y = d->rightStick.x = d->rightStick.y = 0x80;
     }
 }
@@ -132,11 +218,14 @@ ALIGN int32_t attr_public plugin_load(int32_t argc, const char *argv[]) {
     Patcher_Construct(&patch_state);
     Patcher_Install_Patch(&patch_read, (uint64_t)scePadReadExt, xor_ecx, sizeof(xor_ecx));
     Patcher_Install_Patch(&patch_state, (uint64_t)scePadReadStateExt, xor_edx, sizeof(xor_edx));
+    static const uint8_t frame[4] = {0x55, 0x48, 0x89, 0xe5};
+    move_ok = matches(TELEPORT_TO, frame, 4) && matches(SAVE_CHECKPOINT, frame, 4);
+    travel_ok = matches(0x301d61aULL, frame, 4);  // chamada de evento da HUD, usada como referencia
     restore();
     if (install_panel() != 0) notify("Jedi Menu: painel indisponivel, usando notificações");
     HOOK32(scePadRead);
     HOOK32(scePadReadState);
-    notify("Jedi Menu 4 pronto: aperte L3 + R3");
+    notify("Jedi Menu 8 pronto: aperte L2 + R2 + L3 + R3");
     return 0;
 }
 

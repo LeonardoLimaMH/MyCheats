@@ -7,21 +7,30 @@ Mod menu para **STAR WARS Jedi: Survivor** (CUSA33778, **somente** versão 01.03
 
 | Botão | Ação |
 |---|---|
-| L3 + R3 | Abre e fecha |
+| L2 + R2 + L3 + R3 | Abre e fecha |
 | L1 / R1 | Troca de página |
 | ↑ ↓ | Escolhe |
-| ← → | Muda o valor |
-| X | Liga ou desliga |
+| ← → | Muda o valor ou o ponto de teleporte |
+| X | Liga, desliga ou executa |
 | ○ | Fecha |
 
-Opções: skill points (10, 50, 99), moedas das lojas (20, 99, 999), pulo infinito, perks com custo 0, stims infinitos,
-desligar tudo e lembrar opções. Com o menu aberto, o jogo não recebe os botões.
+**Cheats:** skill points (10, 50, 99), moedas das lojas (20, 99, 999), pulo infinito, perks com custo 0, stims
+infinitos, desligar tudo e lembrar opções. Com o menu aberto, o jogo não recebe os botões.
+
+**Página Local**
+- **Teleporte:** marque até 5 pontos e volte a eles. Os pontos se perdem ao fechar o jogo e não valem em outro mapa.
+- **Salvar o progresso:** pede confirmação e só funciona com o personagem parado. Ao carregar, o jogo coloca você no
+  **último ponto de meditação**, não onde salvou.
+- **Abrir viagem rápida:** abre a viagem rápida do próprio jogo sem estar em um ponto de meditação.
 
 ## O que já foi testado
-No console: o menu e o painel abrem e funcionam. Os cheats de origem foram testados antes, um a um. Os valores
-50 e 99 de skill points, as moedas em 99 e 999 e o "lembrar opções" ainda não foram confirmados em jogo.
+No console: o painel, a combinação de botões, o teleporte, o salvamento e a viagem rápida funcionaram. Os cheats de
+origem foram testados antes, um a um. Os valores 50 e 99 de skill points, as moedas em 99 e 999 e o "lembrar opções"
+ainda não foram confirmados em jogo.
 
 ## Cuidados
+- **Salvar grava por cima do save atual.** Guarde uma cópia antes.
+- Teleporte e viagem rápida podem prender o personagem. Não use em combate, cena ou chefe.
 - Não ligue estes mesmos cheats pelo menu do GoldHEN ao mesmo tempo.
 - Remova os perks extras **antes** de desligar "Perks custam 0" ou fechar o jogo.
 - Compras com as moedas do cheat são reais; ao desligar, o saldo pode ficar negativo.
@@ -60,6 +69,8 @@ Para remover, tire essas duas linhas do `plugins.ini`.
 - `main.c`: intercepta o controle, grava na memória do jogo e troca a entrada `PostRender` da tabela da classe `HUD`.
 - `menu.h`: lógica do menu. Só escreve se os bytes do jogo forem os esperados.
 - `panel.h`: desenha com `AHUD::DrawRect` e `AHUD::DrawText`.
+- `local.h`: a página Local. O teleporte usa `TeleportTo` do personagem, o salvamento usa `SaveCheckpoint` e a viagem
+  chama `OpenFastTravelMenu`, a mesma função do ponto de meditação. As ações rodam na thread do jogo.
 - `gen.py`: gera a lista de cheats a partir de [`../CUSA33778_01.03.json`](../CUSA33778_01.03.json).
 
 ## Créditos

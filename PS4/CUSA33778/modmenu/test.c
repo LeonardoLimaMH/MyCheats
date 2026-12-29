@@ -10,6 +10,12 @@ static int mem_write(uint64_t a, const void *i, uint32_t n) { memcpy(AT(a), i, n
 static void notify(const char *t) { snprintf(last, sizeof(last), "%s", t); }
 static void cfg_save(int r, int p, const int *s, int n) { cfg_r = r; cfg_p = p; cfg_n = n; memcpy(cfg, s, n * 4); have = 1; }
 static int cfg_load(int *r, int *p, int *s, int n) { if (!have) return -1; *r = cfg_r; *p = cfg_p; memcpy(s, cfg, n * 4); return 0; }
+static float P[3]; static uint64_t W = 1; static int tps, saves;
+static int player_pos(float pos[3], float *yaw, uint64_t *world) { memcpy(pos, P, 12); *yaw = 90; *world = W; return 0; }
+static int do_teleport(const float pos[3], float yaw) { memcpy(P, pos, 12); tps++; return 0; }
+static int do_save(const float pos[3], float yaw) { saves++; return 0; }
+static int travels;
+static int do_travel(void) { travels++; return 0; }
 #include "menu.h"
 static void clean(void) {
     memset(space, 0, 0x4400000);
@@ -51,14 +57,32 @@ int main(void) {
     uint8_t junk = 0xCC; const struct patch *h = &ITEMS[2].v[0].p[1]; mem_write(h->addr, &junk, 1);
     assert(set_state(&ITEMS[2], 1) == -1); assert(*AT(h->addr) == 0xCC); mem_write(h->addr, h->off, h->len);
     // botoes
-    assert(menu_input(BTN_L3) == 0); assert(menu_input(BTN_L3 | BTN_R3) == 1); menu_input(0); puts(last);
+    assert(menu_input(BTN_L3) == 0); assert(menu_input(BTN_L3 | BTN_R3) == 0); assert(menu_input(BTN_L2 | BTN_R2 | BTN_L3) == 0);
+    assert(menu_input(BTN_COMBO) == 1 && menu_open); assert(menu_input(BTN_L2 | BTN_R2) == 1); assert(menu_input(0) == 0 || menu_open); menu_input(0); puts(last);
     press(BTN_RIGHT); press(BTN_RIGHT); assert(state(&ITEMS[0]) == 2); puts(last); press(BTN_LEFT); press(BTN_LEFT); assert(state(&ITEMS[0]) == 0);
     press(BTN_R1); assert(page == 1 && cursor == 0); press(BTN_CROSS); puts(last); press(BTN_R1); press(BTN_CROSS); puts(last);
     press(BTN_DOWN); press(BTN_CROSS); assert(!remember); press(BTN_L1); press(BTN_CIRCLE); assert(!menu_open);
     // painel: desenha as tres paginas dentro da tela e nao manda notificacoes
     panel_frames = 1; strcpy(last, "nada");
-    assert(menu_input(BTN_L3 | BTN_R3) == 1); menu_input(0);
+    assert(menu_input(BTN_COMBO) == 1); menu_input(0);
     for (int i = 0; i < NPAGES; i++) { rects = texts = 0; seen[0] = 0; draw_panel(); assert(rects > 5 && texts > 6); puts(seen); press(BTN_R1); }
     assert(strcmp(last, "nada") == 0);
+    // pagina Local
+    page = 0; cursor = 0; press(BTN_L1); assert(page == 3 && cursor == 0);
+    press(BTN_RIGHT); assert(slot == 1); press(BTN_LEFT); press(BTN_LEFT); assert(slot == 4); press(BTN_RIGHT); assert(slot == 0);
+    press(BTN_DOWN); P[0] = 100; press(BTN_CROSS); assert(local_frame() == 1 && spots[0].used); puts(last);
+    P[0] = 900; press(BTN_DOWN); press(BTN_CROSS); local_frame(); assert(tps == 1 && P[0] == 100); puts(last);
+    W = 2; press(BTN_CROSS); local_frame(); assert(tps == 1); puts(last);
+    press(BTN_DOWN); press(BTN_CROSS); assert(armed && request == REQ_NONE);
+    press(BTN_UP); assert(!armed); press(BTN_DOWN);
+    press(BTN_CROSS); press(BTN_CROSS); P[0] = 500; local_frame(); assert(saves == 0); puts(last);  // em movimento
+    for (int i = 0; i < 30; i++) local_frame();
+    press(BTN_CROSS); press(BTN_CROSS); local_frame(); assert(saves == 1); puts(last);
+    rects = texts = 0; seen[0] = 0; draw_panel(); puts(seen);
+    // viagem rapida: fecha o menu e segura o X ate soltar
+    while (cursor != TRAVEL_ROW) press(BTN_DOWN);
+    assert(menu_input(BTN_CROSS) == 1 && !menu_open && request == REQ_TRAVEL);
+    local_frame(); assert(travels == 1);
+    assert(menu_input(BTN_CROSS) == 1); assert(menu_input(0) == 0); assert(menu_input(BTN_CROSS) == 0);
     puts("todos os testes passaram"); return 0;
 }

@@ -12,7 +12,7 @@ static void text(const char *utf8, float x, float y, float scale, struct color c
     struct fstring s = {w, n + 1, n + 1};
     draw_text(&s, c, x, y, scale);
 }
-static int has_values(int pg, int k) { const struct item *it = pg == 2 ? 0 : item_at(pg, k); return it && it->nv > 1; }
+static int has_values(int pg, int k) { if (pg == 3) return k == 0; const struct item *it = pg == 2 ? 0 : item_at(pg, k); return it && it->nv > 1; }
 static void draw_panel(void) {
     float W = 1920, H = 1080;
     canvas_size(&W, &H);
