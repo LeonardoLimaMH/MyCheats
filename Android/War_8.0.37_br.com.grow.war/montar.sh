@@ -1,0 +1,17 @@
+#!/data/data/com.termux/files/usr/bin/bash
+# montar.sh <pasta com aapt2, ecj e dx extraidos (…/usr)>: gera MenuWar.apk
+set -e; cd "$(dirname "$0")"; R=$1; O=$(mktemp -d); J=$R/share/java/android.jar
+chmod 400 $R/share/dex/*.jar  # (o Android recusa codigo que pode ser alterado)
+clang -O2 -w -o src/libmotor.so src/motor.c
+LD_LIBRARY_PATH=$R/lib $R/bin/aapt2 link -o $O/a.zip --manifest app/AndroidManifest.xml -I /system/framework/framework-res.apk
+dalvikvm -Xmx256m -cp $R/share/dex/ecj.jar org.eclipse.jdt.internal.compiler.batch.Main -proc:none -7 -nowarn -encoding UTF-8 -cp $J -d $O/c app/java
+dalvikvm -Xmx256m -cp $R/share/dex/dx.jar dx.dx.command.Main --dex --min-sdk-version=26 --output=$O/classes.dex $O/c
+python - $O <<'P'
+import sys, zipfile
+o = sys.argv[1]; a = zipfile.ZipFile(o + '/a.zip')
+with zipfile.ZipFile(o + '/b.zip', 'w', zipfile.ZIP_DEFLATED) as z:
+    for n in a.namelist():
+        if n != 'resources.arsc': z.writestr(n, a.read(n))
+    z.write(o + '/classes.dex', 'classes.dex'); z.write('src/libmotor.so', 'lib/arm64-v8a/libmotor.so')
+P
+python assina.py $O/b.zip MenuWar.apk; rm -r $O; ls -l MenuWar.apk

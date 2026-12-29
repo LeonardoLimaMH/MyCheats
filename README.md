@@ -1,6 +1,6 @@
 # MyCheats
 
-Meus cheats, organizados por `Console/código do jogo`. Os de PS4 são em JSON, no formato do menu do [GoldHEN](https://github.com/GoldHEN/GoldHEN), feitos com o
+Meus cheats, organizados por plataforma e jogo: `PS4/código do jogo` e `Android/nome_versão_código do app`. Os de PS4 são em JSON, no formato do menu do [GoldHEN](https://github.com/GoldHEN/GoldHEN), feitos com o
 [PS4-CHEAT-MCP](https://github.com/LeonardoLimaMH/PS4-CHEAT-MCP).
 
 **Use só em jogos seus e offline.**
@@ -31,6 +31,14 @@ testados pelo menu do GoldHEN. O "20 Shop Currency" foi testado aplicado direto 
 
 ## Mod menu
 [`PS4/CUSA33778/modmenu`](PS4/CUSA33778/modmenu): os cheats de Jedi: Survivor em um menu dentro do jogo (L2 + R2 + L3 + R3), com teleporte e viagem rápida.
+
+## Jogos de Android
+
+### War
+Pasta: [`Android/War_8.0.37_br.com.grow.war`](Android/War_8.0.37_br.com.grow.war) (`br.com.grow.war`, **somente** versão 8.0.37)
+
+Menu flutuante para a partida offline: soma tropas e dá cartas. Exige root. O APK está em
+[Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/war-8.0.37-menu-1.0).
 
 ## Como usar no PS4
 1. Ative o FTP do GoldHEN (porta 2121).
