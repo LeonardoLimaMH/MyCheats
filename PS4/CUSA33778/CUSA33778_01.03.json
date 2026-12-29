@@ -71,6 +71,23 @@
           "off": "E8EB98A3FF"
         }
       ]
+    },
+    {
+      "name": "Perks Cost 0 Slots",
+      "description": "All perks cost 0 slots. Remove the extra perks BEFORE turning it off, or the used-slot counter may get wrong in your save. Made with ps4-cheat-mcp.",
+      "type": "checkbox",
+      "memory": [
+        {
+          "offset": "431BA00",
+          "on": "5341564883EC084889FB4989D6E82E573EFE84C0744F488B4B288B491889CAC1EA10BE50A26905488B14D60FB7C9488D144A0FB70AC1E90683F915752848B95374727563745F4648394A02751848B96861726D4461746148394A0F750841C74674000000004883C408415E5BC3",
+          "off": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "offset": "2BE9D90",
+          "on": "E86B1C7301",
+          "off": "E8AB73B1FF"
+        }
+      ]
     }
   ],
   "credits": [

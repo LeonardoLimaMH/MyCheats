@@ -16,13 +16,17 @@ Arquivo: [`PS4/CUSA33778/CUSA33778_01.03.json`](PS4/CUSA33778/CUSA33778_01.03.js
 | Infinite Jumps | Continue apertando pulo no ar depois do pulo duplo. Exige o pulo duplo já liberado |
 | Infinite Stims | Mantém os estimulantes de cura no máximo |
 | 20 Shop Currency | Mantém o saldo das lojas (fragmentos de Priorita e outros saldos calculados do mesmo jeito) em 20 ou mais |
+| Perks Cost 0 Slots | Todos os perks custam 0 slots, então dá para equipar todos |
 
-Nenhum precisa de "Master Code". Os três primeiros foram testados pelo menu do GoldHEN. O "20 Shop Currency" foi
-testado aplicado direto na memória; ainda falta o teste pelo menu.
+Nenhum precisa de "Master Code". O "10 Skill Points", o "Infinite Jumps", o "Infinite Stims" e o "Perks Cost 0 Slots" foram
+testados pelo menu do GoldHEN. O "20 Shop Currency" foi testado aplicado direto na memória; falta o teste pelo menu.
 
 - Não ligue o "10 Skill Points" junto com o "99 Skill Points" de outros arquivos: os dois alteram o mesmo trecho.
 - Compras feitas com o "20 Shop Currency" são reais. Ao desligar, o saldo pode ficar negativo, porque o jogo calcula
   o que você coletou menos o que gastou. Mantenha um save de antes.
+- Antes de desligar o "Perks Cost 0 Slots" ou fechar o jogo, **remova os perks extras**. O jogo guarda um contador de
+  slots usados: remover um perk equipado de graça, já sem o cheat, desconta o custo cheio e deixa o contador errado.
+  Mantenha um save de antes.
 - Desligue o "Infinite Jumps" em cenas, chefes e trechos roteirizados. Dá para sair do mapa.
 
 ## Como usar no PS4
