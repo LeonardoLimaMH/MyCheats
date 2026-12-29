@@ -15,13 +15,13 @@ Arquivo: [`PS4/CUSA33778/CUSA33778_01.03.json`](PS4/CUSA33778/CUSA33778_01.03.js
 | 10 Skill Points | Completa os pontos de habilidade para 10 sempre que você tiver menos |
 | Infinite Jumps | Continue apertando pulo no ar depois do pulo duplo. Exige o pulo duplo já liberado |
 | Infinite Stims | Mantém os estimulantes de cura no máximo |
-| 20 Priorite Shards | Mantém o saldo das lojas (fragmentos de Priorita e outros saldos calculados do mesmo jeito) em 20 ou mais |
+| 20 Shop Currency | Mantém o saldo das lojas (fragmentos de Priorita e outros saldos calculados do mesmo jeito) em 20 ou mais |
 
-Nenhum precisa de "Master Code". Os três primeiros foram testados pelo menu do GoldHEN. O "20 Priorite Shards" foi
+Nenhum precisa de "Master Code". Os três primeiros foram testados pelo menu do GoldHEN. O "20 Shop Currency" foi
 testado aplicado direto na memória; ainda falta o teste pelo menu.
 
 - Não ligue o "10 Skill Points" junto com o "99 Skill Points" de outros arquivos: os dois alteram o mesmo trecho.
-- Compras feitas com o "20 Priorite Shards" são reais. Ao desligar, o saldo pode ficar negativo, porque o jogo calcula
+- Compras feitas com o "20 Shop Currency" são reais. Ao desligar, o saldo pode ficar negativo, porque o jogo calcula
   o que você coletou menos o que gastou. Mantenha um save de antes.
 - Desligue o "Infinite Jumps" em cenas, chefes e trechos roteirizados. Dá para sair do mapa.
 
