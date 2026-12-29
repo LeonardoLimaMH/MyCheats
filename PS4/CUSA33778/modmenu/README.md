@@ -22,11 +22,13 @@ infinitos, desligar tudo e lembrar opções. Com o menu aberto, o jogo não rece
 - **Salvar o progresso:** pede confirmação e só funciona com o personagem parado. Ao carregar, o jogo coloca você no
   **último ponto de meditação**, não onde salvou.
 - **Abrir viagem rápida:** abre a viagem rápida do próprio jogo sem estar em um ponto de meditação.
+- **Destravar o mapa:** se o touchpad parar de abrir o mapa, limpa o sinal de "mapa abrindo" que pode ter ficado
+  preso. Fechar e reabrir o jogo também resolve.
 
 ## O que já foi testado
 No console: o painel, a combinação de botões, o teleporte, o salvamento e a viagem rápida funcionaram. Os cheats de
 origem foram testados antes, um a um. Os valores 50 e 99 de skill points, as moedas em 99 e 999 e o "lembrar opções"
-ainda não foram confirmados em jogo.
+ainda não foram confirmados em jogo. O mapa já travou uma vez; a opção **Destravar o mapa** ainda não foi testada.
 
 ## Cuidados
 - **Salvar grava por cima do save atual.** Guarde uma cópia antes.

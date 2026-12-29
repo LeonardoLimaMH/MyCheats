@@ -15,7 +15,7 @@
 attr_public const char *g_pluginName = "jedi_menu";
 attr_public const char *g_pluginDesc = "Mod menu for STAR WARS Jedi: Survivor";
 attr_public const char *g_pluginAuth = "LeonardoLimaMH";
-attr_public uint32_t g_pluginVersion = 0x00000800;
+attr_public uint32_t g_pluginVersion = 0x00000900;
 
 static void notify(const char *text) {
     OrbisNotificationRequest n;
@@ -136,6 +136,23 @@ static int do_travel(void) {
     return 0;
 }
 
+// Destrava o mapa: a viagem rapida aberta fora do ponto de meditacao pode deixar IsMapOpening ligado
+#define HOLOGRAM_VTABLE 0x4c03760ULL  // SwWorldMapHologramBase
+static int do_fix_map(void) {
+    char **blocks = *(char ***)OBJECTS;
+    int total = *(const int *)(OBJECTS + 20);
+    if (!travel_ok || !blocks || total <= 0 || total > 4000000) return -1;
+    for (int i = 0; i < total; i++) {
+        char *o = *(char **)(blocks[i >> 16] + 24 * (size_t)(i & 0xffff));
+        if (!o || *(uint64_t *)o != HOLOGRAM_VTABLE || (*(uint32_t *)(o + 8) & 0x30)) continue;  // ignora os modelos
+        if (o[0x5c8]) return -1;  // bIsWorldMapOpen: nao mexe com o mapa aberto
+        if (!o[0x880]) return 0;  // IsMapOpening
+        o[0x880] = 0;
+        return 1;
+    }
+    return -1;
+}
+
 #include "menu.h"
 
 // Funcoes do proprio jogo (CUSA33778 01.03). HUD_SLOT e a entrada de PostRender na tabela da classe HUD.
@@ -225,7 +242,7 @@ ALIGN int32_t attr_public plugin_load(int32_t argc, const char *argv[]) {
     if (install_panel() != 0) notify("Jedi Menu: painel indisponivel, usando notificações");
     HOOK32(scePadRead);
     HOOK32(scePadReadState);
-    notify("Jedi Menu 8 pronto: aperte L2 + R2 + L3 + R3");
+    notify("Jedi Menu 9 pronto: aperte L2 + R2 + L3 + R3");
     return 0;
 }
 

@@ -1,10 +1,11 @@
 // Pagina "Local": pontos de teleporte e salvar onde estiver.
-// Quem inclui define player_pos, do_teleport, do_save, do_travel e notify. As acoes rodam em local_frame (thread do jogo).
+// Quem inclui define player_pos, do_teleport, do_save, do_travel, do_fix_map e notify. As acoes rodam em local_frame (thread do jogo).
 #define NSPOTS 5
 #define STILL_FRAMES 20
-enum { REQ_NONE, REQ_MARK, REQ_TELEPORT, REQ_SAVE, REQ_TRAVEL };
-#define LOCAL_ROWS 5
+enum { REQ_NONE, REQ_MARK, REQ_TELEPORT, REQ_SAVE, REQ_TRAVEL, REQ_FIXMAP };
+#define LOCAL_ROWS 6
 #define TRAVEL_ROW 4
+#define FIXMAP_ROW 5
 struct spot { int used; uint64_t world; float pos[3], yaw; };
 static struct spot spots[NSPOTS];
 static int slot, armed, still;
@@ -12,7 +13,7 @@ static volatile int request;  // pedido pelo controle, atendido no proximo quadr
 static float last_pos[3];
 
 static const char *local_name(int k) {
-    static const char *names[] = {"Ponto", "Marcar posição aqui", "Teleportar para o ponto", "Salvar o progresso", "Abrir viagem rápida"};
+    static const char *names[] = {"Ponto", "Marcar posição aqui", "Teleportar para o ponto", "Salvar o progresso", "Abrir viagem rápida", "Destravar o mapa"};
     return names[k];
 }
 static void local_value(char *out, int size, int k) {
@@ -26,6 +27,7 @@ static void local_change(int cursor, int dir) {
     if (cursor == 1) request = REQ_MARK;
     else if (cursor == 2) request = REQ_TELEPORT;
     else if (cursor == TRAVEL_ROW) request = REQ_TRAVEL;
+    else if (cursor == FIXMAP_ROW) request = REQ_FIXMAP;
     else if (!armed) armed = 1;
     else { armed = 0; request = REQ_SAVE; }
 }
@@ -43,6 +45,11 @@ static int local_frame(void) {
     if (!r) return 0;
     request = REQ_NONE;
     char m[96];
+    if (r == REQ_FIXMAP) {
+        int f = do_fix_map();
+        notify(f > 0 ? "Mapa destravado: toque no touchpad" : f == 0 ? "O mapa não estava travado" : "Mapa não encontrado ou já aberto");
+        return 1;
+    }
     if (r == REQ_TRAVEL) {
         if (do_travel() != 0) notify("Viagem indisponível aqui: abra uma vez pelo ponto de meditação");
         return 1;

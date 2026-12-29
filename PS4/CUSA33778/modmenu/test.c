@@ -16,6 +16,8 @@ static int do_teleport(const float pos[3], float yaw) { memcpy(P, pos, 12); tps+
 static int do_save(const float pos[3], float yaw) { saves++; return 0; }
 static int travels;
 static int do_travel(void) { travels++; return 0; }
+static int fixes;
+static int do_fix_map(void) { fixes++; return 1; }
 #include "menu.h"
 static void clean(void) {
     memset(space, 0, 0x4400000);
@@ -84,5 +86,7 @@ int main(void) {
     assert(menu_input(BTN_CROSS) == 1 && !menu_open && request == REQ_TRAVEL);
     local_frame(); assert(travels == 1);
     assert(menu_input(BTN_CROSS) == 1); assert(menu_input(0) == 0); assert(menu_input(BTN_CROSS) == 0);
+    assert(menu_input(0) == 0); assert(menu_input(BTN_COMBO) == 1 && menu_open); menu_input(0);
+    page = 3; cursor = FIXMAP_ROW; press(BTN_CROSS); assert(menu_open && local_frame() == 1 && fixes == 1); puts(last);
     puts("todos os testes passaram"); return 0;
 }
