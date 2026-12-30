@@ -14,7 +14,7 @@ public class Tela extends Activity {
     int m = (int) (20 * getResources().getDisplayMetrics().density);
     LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(m, m, m, m); l.setFitsSystemWindows(true);
     TextView t = new TextView(this); t.setTextSize(17); l.addView(t);
-    t.setText("Menu para o No Man's Sky 7.16.7, só offline. Antes de usar, guarde uma cópia do save com Export saves, nas opções do port.\n\n1. Libere a sobreposição de tela.\n2. No KernelSU, libere o app Menu NMS em Superusuário.\n3. Teste o root.\n4. Ligue o menu, abra o jogo, entre na partida e toque no botão N.\n");
+    t.setText("Menu para o No Man's Sky 7.16.7. Use offline. Antes de usar, guarde uma cópia do save com Export saves, nas opções do port.\n\n1. Libere a sobreposição de tela.\n2. No KernelSU, libere o app Menu NMS em Superusuário.\n3. Teste o root.\n4. Ligue o menu, abra o jogo, entre na partida e toque no botão N.\n");
     botao(l, "1. Liberar sobreposição", new View.OnClickListener() { public void onClick(View v) { startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); } });
     botao(l, "3. Testar root", new View.OnClickListener() { public void onClick(View v) {
       info.setText("Testando...");

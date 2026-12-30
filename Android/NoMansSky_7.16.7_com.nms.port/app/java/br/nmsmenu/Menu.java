@@ -7,7 +7,7 @@ import android.os.*;
 import android.view.*;
 import android.widget.*;
 public class Menu extends Service {
-  WindowManager wm; TextView bola, topo, aviso; LinearLayout painel, corpo; WindowManager.LayoutParams pb, pp; boolean aberto, ocupado; float d;
+  WindowManager wm; TextView bola, topo, aviso; LinearLayout painel, corpo, cab; WindowManager.LayoutParams pb, pp; boolean aberto, ocupado; float d;
   final Handler h = new Handler(Looper.getMainLooper());
   public IBinder onBind(Intent i) { return null; }
   public int onStartCommand(Intent i, int f, int id) { return START_NOT_STICKY; }
@@ -38,17 +38,21 @@ public class Menu extends Service {
         else if (e.getAction() == MotionEvent.ACTION_UP && !moveu) abre(!aberto);
         return true; } });
     painel = new LinearLayout(this); painel.setOrientation(LinearLayout.VERTICAL); painel.setBackground(fundo(0xF21B2430, 14)); painel.setPadding(px(12), px(10), px(12), px(10));
-    LinearLayout cab = new LinearLayout(this); cab.setGravity(Gravity.CENTER_VERTICAL); topo = texto("Menu NMS", 17, Color.WHITE); topo.setTypeface(Typeface.DEFAULT_BOLD); cab.addView(topo, new LinearLayout.LayoutParams(0, -2, 1));
+    cab = new LinearLayout(this); cab.setGravity(Gravity.CENTER_VERTICAL); topo = texto("Menu NMS", 17, Color.WHITE); topo.setTypeface(Typeface.DEFAULT_BOLD); cab.addView(topo, new LinearLayout.LayoutParams(0, -2, 1));
     TextView at = botao("Atualizar", "estado"); cab.addView(at); TextView fx = botao("Fechar", ""); fx.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { abre(false); } });
     LinearLayout.LayoutParams lf = new LinearLayout.LayoutParams(-2, -2); lf.leftMargin = px(6); cab.addView(fx, lf); painel.addView(cab);
     aviso = texto("", 15, 0xFFFFD27A); painel.addView(aviso);
+    busca = campo("Buscar item ou material", android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, android.view.inputmethod.EditorInfo.IME_ACTION_DONE); busca.setContentDescription("Buscar item ou material");
+    quanto = campo("Quantidade", android.text.InputType.TYPE_CLASS_NUMBER, android.view.inputmethod.EditorInfo.IME_ACTION_DONE); quanto.setText("1"); quanto.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(5)});
+    achados = new LinearLayout(this); achados.setOrientation(LinearLayout.VERTICAL);
+    busca.addTextChangedListener(new android.text.TextWatcher() { public void beforeTextChanged(CharSequence c, int a, int b, int e) { } public void onTextChanged(CharSequence c, int a, int b, int e) { } public void afterTextChanged(android.text.Editable e) { procura(); } });
     corpo = new LinearLayout(this); corpo.setOrientation(LinearLayout.VERTICAL); ScrollView s = new ScrollView(this); s.addView(corpo); painel.addView(s, new LinearLayout.LayoutParams(-1, 0, 1));
     wm.addView(bola, pb);
   }
   void abre(boolean a) {
-    if (a == aberto) return; aberto = a;
+    if (a == aberto) return; if (!a && digitando) teclado(busca, false); aberto = a;
     if (a) { android.util.DisplayMetrics m = getResources().getDisplayMetrics();
-      pp = new WindowManager.LayoutParams(Math.min(m.widthPixels - px(24), px(400)), (int) (m.heightPixels * (m.widthPixels > m.heightPixels ? .88 : .7)), WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT); pp.gravity = Gravity.CENTER; wm.addView(painel, pp);
+      pp = new WindowManager.LayoutParams(Math.min(m.widthPixels - px(24), px(400)), altura(), WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT); pp.softInputMode = WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING; pp.gravity = Gravity.CENTER; wm.addView(painel, pp);
       wm.removeView(bola); wm.addView(bola, pb); roda("estado");
     } else wm.removeView(painel);
   }
@@ -56,32 +60,64 @@ public class Menu extends Service {
     if (ocupado) return; ocupado = true; aviso.setText("Aguarde...");
     new Thread(new Runnable() { public void run() { final String r = Motor.roda(Menu.this, cmd); h.post(new Runnable() { public void run() { ocupado = false; mostra(r, cmd); } }); } }).start();
   }
-  static final String[][] SUB = {
-    {"Carbono", "FUEL1"}, {"Carbono condensado", "FUEL2"}, {"Oxigênio", "OXYGEN"}, {"Pó de ferrita", "LAND1"}, {"Ferrita pura", "LAND2"}, {"Ferrita magnetizada", "LAND3"},
-    {"Sódio", "CATALYST1"}, {"Nitrato de sódio", "CATALYST2"}, {"Di-hidrogênio", "LAUNCHSUB"}, {"Deutério", "LAUNCHSUB2"}, {"Trítio", "ROCKETSUB"}, {"Cobalto", "CAVE1"}, {"Cobalto iônico", "CAVE2"},
-    {"Sal", "WATER1"}, {"Cloro", "WATER2"}, {"Cobre", "YELLOW2"}, {"Cádmio", "RED2"}, {"Emeril", "GREEN2"}, {"Índio", "BLUE2"}, {"Metal cromático", "STELLAR2"},
-    {"Prata", "ASTEROID1"}, {"Ouro", "ASTEROID2"}, {"Platina", "ASTEROID3"}, {"Parafínio", "LUSH1"}, {"Pirita", "DUSTY1"}, {"Amônia", "TOXIC1"}, {"Urânio", "RADIO1"}, {"Fósforo", "HOT1"}, {"Dioxita", "COLD1"},
-    {"Enxofre (gás)", "GAS1"}, {"Radônio (gás)", "GAS2"}, {"Nitrogênio (gás)", "GAS3"}, {"Pugneum", "ROBOT1"}};
+  // lista de itens lida do proprio jogo: {tipo, id, nome, texto sem acento para a busca}
+  java.util.List<String[]> todos = new java.util.ArrayList<String[]>(); String[] escolhido; EditText busca, quanto; LinearLayout achados; boolean digitando;
+  static String limpa(String x) { return java.text.Normalizer.normalize(x, java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+", "").toLowerCase(java.util.Locale.ROOT); }
+  EditText campo(String dica, int tipo, int acao) {
+    final EditText e = new EditText(this); e.setHint(dica); e.setTextSize(16); e.setTextColor(Color.WHITE); e.setHintTextColor(0xFFA9B5C3); e.setBackground(fundo(0xFF0F151D, 8)); e.setPadding(px(12), px(12), px(12), px(12)); e.setSingleLine(true); e.setInputType(tipo);
+    e.setImeOptions(acao | android.view.inputmethod.EditorInfo.IME_FLAG_NO_EXTRACT_UI | android.view.inputmethod.EditorInfo.IME_FLAG_NO_FULLSCREEN);
+    e.setOnTouchListener(new View.OnTouchListener() { public boolean onTouch(View v, MotionEvent m) { if (m.getAction() == MotionEvent.ACTION_UP && !digitando) teclado(e, true); return false; } });
+    e.setOnEditorActionListener(new TextView.OnEditorActionListener() { public boolean onEditorAction(TextView v, int a, KeyEvent k) { teclado(e, false); return true; } });
+    return e;
+  }
+  // o painel so recebe o teclado enquanto se digita; fora disso o jogo continua com o foco
+  void teclado(final EditText e, boolean on) {
+    if (on == digitando || !aberto) return; digitando = on; android.util.DisplayMetrics m = getResources().getDisplayMetrics(); final android.view.inputmethod.InputMethodManager t = (android.view.inputmethod.InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+    if (on) { pp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE; pp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL; pp.height = (int) (m.heightPixels * (m.widthPixels > m.heightPixels ? .42 : .5)); }
+    else { t.hideSoftInputFromWindow(painel.getWindowToken(), 0); e.clearFocus(); pp.flags |= WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE; pp.gravity = Gravity.CENTER; pp.height = altura(); }
+    cab.setVisibility(on ? View.GONE : View.VISIBLE); aviso.setVisibility(on ? View.GONE : View.VISIBLE); wm.updateViewLayout(painel, pp); desenha();
+    if (on) h.postDelayed(new Runnable() { public void run() { if (!digitando) return; e.requestFocus(); e.setSelection(e.length()); t.showSoftInput(e, 0); } }, 150);
+  }
+  int altura() { android.util.DisplayMetrics m = getResources().getDisplayMetrics(); return (int) (m.heightPixels * (m.widthPixels > m.heightPixels ? .88 : .7)); }
+  void poe(View v) { if (v.getParent() != null) ((ViewGroup) v.getParent()).removeView(v); linha(v); }
+  void procura() {
+    achados.removeAllViews(); String q = limpa(busca.getText().toString().trim()); final String[] ps = q.split("\\s+"); int n = 0, mais = 0;
+    if (q.length() < 2) { achados.addView(texto("Digite pelo menos 2 letras. São " + num("" + todos.size()) + " itens.", 13, 0xFFC9D3DF)); return; }
+    java.util.List<String[]> a = new java.util.ArrayList<String[]>();
+    for (String[] x : todos) { boolean ok = true; for (String w : ps) ok &= x[3].contains(w); if (ok) a.add(x); }
+    final String q2 = q; java.util.Collections.sort(a, new java.util.Comparator<String[]>() { int k(String[] x) { if (limpa(x[2]).equals(q2)) return -1; if (x[3].startsWith(q2 + " ")) return 0; if (x[3].startsWith(q2)) return 1; boolean ini = true; for (String w : ps) ini &= (" " + x[3]).contains(" " + w); return ini ? 2 : 3; } public int compare(String[] x, String[] y) { int c = k(x) - k(y); return c != 0 ? c : x[3].compareTo(y[3]); } });
+    for (final String[] x : a) { if (n >= 40) { mais++; continue; } n++;
+      TextView v = troca(x[2] + "\n" + x[1], false, new Runnable() { public void run() { escolhido = x; if (digitando) teclado(busca, false); else desenha(); } }); v.setGravity(Gravity.LEFT); v.setTextSize(14);
+      LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(px(3), px(3), px(3), px(3)); achados.addView(v, lp); }
+    achados.addView(texto(n == 0 ? "Nada encontrado. Tente só uma parte do nome." : mais > 0 ? "Mais " + num("" + mais) + ". Digite mais letras para filtrar." : n == 1 ? "1 item." : n + " itens.", 13, 0xFFC9D3DF));
+  }
   static final String[] TRAVA = {"Vida (personagem e nave)", "Escudo do traje", "Suporte de vida, proteção, armas e combustível", "Jetpack"};
   static final String[][] LING = {{"Português do Brasil", "BrazilianPortuguese"}, {"Português de Portugal", "Portuguese"}, {"Inglês (EUA)", "USEnglish"}, {"Inglês (Reino Unido)", "English"}, {"Espanhol (América Latina)", "LatinAmericanSpanish"}, {"Francês", "French"}, {"Padrão do celular", "Default"}};
   static String nomeRaca(int k) { return k == 0 ? "Gek" : k == 1 ? "Vy'keen" : k == 2 ? "Korvax" : k == 8 ? "Autófagos" : "Atlas"; }
   int raca = 0; String qtd = "";
   int aba = 0, alvo = 0, travas = 0; String ultimo = ""; volatile java.lang.Process guarda;
-  String nome(String id) { for (String[] x : SUB) if (x[1].equals(id)) return x[0]; return id; }
+  String nome(String id) { for (String[] x : todos) if (x[1].equals(id)) return x[2]; return id; }
   TextView troca(String s, boolean on, final Runnable r) { TextView v = botao(s, ""); v.setBackground(fundo(on ? 0xFFB0451E : 0xFF3A4656, 8)); v.setOnClickListener(new View.OnClickListener() { public void onClick(View x) { r.run(); } }); return v; }
   void titulo(String s) { corpo.addView(texto(s, 16, Color.WHITE)); }
   void nota(String s) { corpo.addView(texto(s, 13, 0xFFC9D3DF)); }
   static String num(String n) { return String.format(new java.util.Locale("pt", "BR"), "%,d", Long.parseLong(n)); }
   void mostra(String r, String cmd) {
-    if (r.startsWith("ERRO|")) aviso.setText(r.substring(5));
+    if (r.startsWith("ERRO|")) { aviso.setText(r.substring(5)); if (cmd.equals("estado")) { todos.clear(); escolhido = null; } }
+    else if (cmd.equals("salvar")) aviso.setText("Jogo salvo aqui, no save manual.");
+    else if (cmd.equals("itens")) { todos.clear(); for (String l : r.split("\n")) if (l.startsWith("ITEMDB|")) { String[] p = l.split("\\|", -1); String n = p[3].trim().length() == 0 ? "(sem nome)" : p[3].trim(); todos.add(new String[]{p[1], p[2], n, limpa(n + " " + p[2])}); } aviso.setText(""); procura(); }
+    else if (cmd.startsWith("dar ")) { ultimo = r; for (String l : r.split("\n")) if (l.startsWith("DADO|")) { String[] p = l.split("\\|"); aviso.setText(p[1].equals(p[2]) ? "Pronto: " + num(p[1]) + " no inventário." : p[1].equals("0") ? "Não coube. Libere espaço nesse inventário ou escolha outro." : "Couberam " + num(p[1]) + " de " + num(p[2]) + ". Falta espaço."); } }
     else if (cmd.startsWith("idioma")) aviso.setText("Pronto. O idioma novo vale na próxima vez que abrir o jogo.");
     else { if (cmd.startsWith("aprender")) qtd = ""; ultimo = r; aviso.setText(cmd.equals("estado") ? "" : cmd.startsWith("aprender") ? "Pronto. Salve o jogo para guardar as palavras." : cmd.startsWith("perigo") ? "Pronto." : "Pronto. Se o número não mudar na tela, feche e abra o inventário."); }
     if (r.startsWith("ERRO|") && cmd.equals("estado")) ultimo = "";
-    desenha();
+    desenha(); if (cmd.equals("estado")) lista();
   }
+  void lista() { if (aba == 1 && todos.size() == 0 && ultimo.length() > 0 && !ocupado) roda("itens"); }
   void desenha() {
-    corpo.removeAllViews(); String[] ab = {"Valores", "Itens", "Travar", "Línguas", "Perigos"}; View[] bs = new View[5];
-    for (int i = 0; i < 5; i++) { final int k = i; bs[i] = troca(ab[i], aba == i, new Runnable() { public void run() { aba = k; desenha(); } }); bs[i].setPadding(0, px(12), 0, px(12)); ((TextView) bs[i]).setTextSize(13); } linha(bs);
+    corpo.removeAllViews();
+    if (digitando) { if (aba == 1 && escolhido != null) { nota(escolhido[2] + ": quantidade"); poe(quanto); } else { poe(busca); poe(achados); } return; }
+    String[] ab = {"Valores", "Itens", "Travar", "Línguas", "Perigos"}; View[] bs = new View[5];
+    for (int i = 0; i < 5; i++) { final int k = i; bs[i] = troca(ab[i], aba == i, new Runnable() { public void run() { aba = k; desenha(); lista(); } }); bs[i].setPadding(0, px(12), 0, px(12)); ((TextView) bs[i]).setTextSize(13); } linha(bs);
+    if (aba == 0) { linha(botao("Salvar o jogo aqui", "salvar")); nota("Grava no save manual, como o farol. Use com o jogo rodando, sem menu do jogo aberto."); }
     if (aba == 3) {
       titulo("Línguas das raças");
       if (ultimo.length() == 0) nota("Abra o jogo, entre na partida e toque em Atualizar.");
@@ -122,10 +158,18 @@ public class Menu extends Service {
     }
     final String[] in = {"Traje", "Nave", "Porão"}; View[] vs = new View[3]; for (int i = 0; i < 3; i++) { final int k = i; vs[i] = troca(in[i], alvo == i, new Runnable() { public void run() { alvo = k; desenha(); } }); } linha(vs);
     for (String l : ls) if (l.startsWith("INV|" + alvo + "|")) { String[] p = l.split("\\|"); titulo(p[2] + ": " + p[3] + " de " + p[4] + " espaços usados"); }
+    titulo("Adicionar item");
+    if (todos.size() == 0) nota("Lendo a lista de itens do jogo...");
+    else if (escolhido == null) { poe(busca); poe(achados); }
+    else {
+      titulo(escolhido[2]); nota("Código: " + escolhido[1] + ". Destino: " + in[alvo] + "."); poe(quanto); String[] qs = {"1", "10", "100", "1000", "9999"}; View[] b = new View[5];
+      for (int i = 0; i < 5; i++) { final String q = qs[i]; b[i] = troca(num(q), false, new Runnable() { public void run() { quanto.setText(q); } }); b[i].setPadding(0, px(12), 0, px(12)); ((TextView) b[i]).setTextSize(13); } linha(b);
+      TextView ad = botao("Adicionar", ""); ad.setOnClickListener(new View.OnClickListener() { public void onClick(View v) { String q = quanto.getText().toString(); int n = q.length() == 0 ? 0 : Integer.parseInt(q); if (n < 1) { aviso.setText("Digite uma quantidade."); return; } roda("dar " + alvo + " " + escolhido[0] + " " + escolhido[1] + " " + n); } });
+      linha(troca("Outro item", false, new Runnable() { public void run() { escolhido = null; desenha(); } }), ad); nota("Itens que não empilham ocupam um espaço cada. Use com o jogo rodando, sem menu do jogo aberto.");
+    }
+    titulo("No inventário");
     linha(botao("Completar tudo", "completar " + alvo)); if (alvo == 0) linha(botao("Liberar os 120 espaços do traje", "espacos"));
     for (String l : ls) if (l.startsWith("ITEM|" + alvo + "|")) { String[] p = l.split("\\|"); nota(nome(p[3]) + ": " + num(p[4]) + " de " + num(p[5])); }
-    titulo("Adicionar recurso"); nota("O inventário precisa ter pelo menos um item.");
-    for (String[] x : SUB) { TextView n = texto(x[0], 15, Color.WHITE); n.setPadding(px(4), px(12), 0, px(12)); linha(n, botao("+250", "novo " + alvo + " " + x[1] + " 250"), botao("+9.999", "novo " + alvo + " " + x[1] + " 9999")); }
   }
   void solta() { java.lang.Process p = guarda; guarda = null; if (p != null) { try { p.getOutputStream().close(); } catch (Exception e) { } } }   // o motor para quando a entrada fecha
   void vigia() {

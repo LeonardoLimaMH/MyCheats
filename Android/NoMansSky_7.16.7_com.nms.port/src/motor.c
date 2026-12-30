@@ -13,7 +13,8 @@
 #include <sys/stat.h>
 #include <unistd.h>
 #define PKG "com.nms.port"
-#define OPC "/data/data/com.nms.port/files/Library/Application Support/HelloGames/NMS/SETTINGS/GcUserSettingsData.mxml"
+// /proc/1/root: o Android esconde do app a pasta de dados dos outros apps, mesmo com root
+#define OPC "/proc/1/root/data/data/com.nms.port/files/Library/Application Support/HelloGames/NMS/SETTINGS/GcUserSettingsData.mxml"
 #define MUDOU "O jogo mudou de versão e o menu precisa ser atualizado. Nada foi alterado."
 typedef uint64_t P;
 static const uint8_t UUID[16] = {0xbb,0,0xd0,0xc7,0xa5,0xfa,0x35,0x7a,0x85,0x0e,0x2a,0x8a,0xe0,0x0e,0x70,0xad};
@@ -32,11 +33,6 @@ static void acha_pid(void) {
     DIR *d = opendir("/proc"); struct dirent *e; char b[64]; pid = 0;
     while (d && (e = readdir(d))) { int q = atoi(e->d_name); if (!q) continue; snprintf(b, 64, "/proc/%d/cmdline", q); int f = open(b, O_RDONLY); if (f < 0) continue; char c[64] = ""; read(f, c, 63); close(f); if (!strcmp(c, PKG)) { pid = q; break; } }
     if (d) closedir(d);
-}
-static void sem_multi(void) {   // opcao de rede do jogo: com ela ligada o menu nao age
-    char l[300]; FILE *f = fopen(OPC, "r"); if (!f) falha("Não consegui conferir a opção de multiplayer do jogo.");
-    int ok = 0; while (fgets(l, 300, f)) if (strstr(l, "name=\"Multiplayer\"")) ok = strstr(l, "\"false\"") != 0;
-    fclose(f); if (!ok) falha("O multiplayer está ligado. Desligue nas opções de rede do jogo para usar o menu.");
 }
 static void acha(void) {
     char b[600]; if (geteuid()) falha("Sem acesso root. Libere este app no KernelSU."); acha_pid(); if (!pid) falha("O No Man's Sky não está aberto.");
@@ -90,11 +86,10 @@ static void recarrega_tudo(void) {
 }
 static void segura(P a, int *m) { int v = i4(a); if (v > *m) *m = v; else if (v > 0 && v < *m) g4(a, *m); }   // nunca mexe em quem ja morreu (0)
 static void manter(int o) {   // 1 vida, 2 escudo, 4 cargas, 8 jetpack. Termina quando o app fecha a entrada ou o jogo sai
-    int v = 0, n = 0, e = 0, volta = 0; float jm = 0; struct pollfd p = {0, POLLIN, 0}; printf("OK|ligado\n"); fflush(stdout);
+    int v = 0, n = 0, e = 0; float jm = 0; struct pollfd p = {0, POLLIN, 0}; printf("OK|ligado\n"); fflush(stdout);
     for (;;) {
         if (poll(&p, 1, 250) != 0) { char c; if (read(0, &c, 1) <= 0) return; }
         if (kill(pid, 0) || p8(base + 0x4618a78) != dados) return;
-        if (++volta % 40 == 0) sem_multi();
         if (i2(inv + 0xd0) != 10) continue;   // sem partida carregada
         if (o & 1) { segura(ps + 0x88c, &v); segura(ps + 0x890, &n); } if (o & 2) { int x = i4(ps + 0x888); if (x > e && x < 100000) e = x; else if (x >= 0 && x < e) g4(ps + 0x888, e); }
         if (o & 4) recarrega_tudo();
@@ -114,8 +109,9 @@ __asm__(".text\n.balign 8\ncova_i:\n stp x29,x30,[sp,#-0x50]!\n stp x19,x20,[sp,
  "2: ldr x24,[sp,#0x48]\n ldr d0,[sp,#0x40]\n ldr x0,[sp,#0x38]\n ldr x23,[sp,#0x30]\n ldp x21,x22,[sp,#0x20]\n ldp x19,x20,[sp,#0x10]\n ldp x29,x30,[sp],#0x50\n sub sp,sp,#0xa0\n ldr x16,cova_d+40\n br x16\n .balign 8\ncova_d: .space 64\ncova_f:\n");
 extern const uint8_t cova_i[], cova_d[], cova_f[];
 static uint8_t antes[T_COVA]; static int desviado, ocupada; static const uint32_t ORIG = 0xd10283ff;   // sub sp, sp, #0xa0
+static P onde = F_QUADRO; static uint32_t orig = 0xd10283ff;
 static void devolve(void) {
-    if (desviado) { pwrite64(fd, &ORIG, 4, (off64_t)(base + F_QUADRO)); desviado = 0; if (parado) solta(); sleep(1); }   // espera o jogo sair do codigo antes de apaga-lo
+    if (desviado) { pwrite64(fd, &orig, 4, (off64_t)(base + onde)); desviado = 0; if (parado) solta(); sleep(1); }   // espera o jogo sair do codigo antes de apaga-lo
     if (ocupada) { pwrite64(fd, antes, T_COVA, (off64_t)(base + F_COVA)); ocupada = 0; }
 }
 static void sinal2(int s) { devolve(); solta(); _exit(1); }
@@ -140,6 +136,71 @@ static void aprende(int raca, int qtd) {   // qtd 0 = todas. Para no total pedid
     for (int i = 0; i < 60 && igual < 6 && sabe(raca) < alvo; i++) { usleep(200000); int k = sabe(raca); igual = k > ini && k == ant ? igual + 1 : 0; ant = k; if (kill(pid, 0)) falha("O jogo fechou."); if (i > 25 && k == ini) break; }
     devolve(); ler(base + F_QUADRO, &a, 4); if (a != ORIG) falha("Não consegui desfazer o desvio. Salve e reabra o jogo.");
     if (sabe(raca) == ini) falha("Nada mudou. Ou você já sabe todas, ou o jogo está pausado: volte a jogar, a pé, e tente de novo.");
+}
+// --- chamada generica: o proprio jogo executa uma funcao dele, uma vez, dentro de cGcGameState::Update ---
+#define F_GS 0x275e80ull
+#define F_SALVA 0x2765c4ull
+#define F_DASUB 0x340470ull
+#define F_DAPRO 0x340704ull
+#define BLOCO 0x4efb800ull   // sobra no fim da area de dados do jogo, sempre zerada
+static const uint32_t ORIG2 = 0x6dba23e9;   // stp d9, d8, [sp, #-0x60]!
+__asm__(".text\n.balign 8\nch_i:\n stp x29,x30,[sp,#-0x40]!\n str x19,[sp,#0x10]\n str x0,[sp,#0x18]\n str d0,[sp,#0x20]\n mov x29,sp\n ldr x19,ch_d\n ldr w8,[x19]\n cmp w8,#1\n b.ne 1f\n mov w8,#2\n str w8,[x19]\n"
+ " sub sp,sp,#0x10\n ldr x8,[x19,#80]\n str x8,[sp]\n ldp x0,x1,[x19,#16]\n ldp x2,x3,[x19,#32]\n ldp x4,x5,[x19,#48]\n ldp x6,x7,[x19,#64]\n ldr x8,[x19,#8]\n blr x8\n add sp,sp,#0x10\n str x0,[x19,#88]\n mov w8,#3\n dmb ish\n str w8,[x19]\n"
+ "1: ldr d0,[sp,#0x20]\n ldr x0,[sp,#0x18]\n ldr x19,[sp,#0x10]\n ldp x29,x30,[sp],#0x40\n stp d9,d8,[sp,#-0x60]!\n ldr x16,ch_d+8\n br x16\n .balign 8\nch_d: .space 16\nch_f:\n");
+extern const uint8_t ch_i[], ch_d[], ch_f[];
+static uint32_t cod(P a) { uint32_t x = 0; ler(base + a, &x, 4); return x; }
+static P chama(P f, const P *a, int n) {
+    if (cod(F_GS) != ORIG2 || cod(F_SALVA) != 0xd10403ff || cod(F_DASUB) != 0xd101c3ff || cod(F_DAPRO) != 0xd101c3ff || !cod(F_COVA) || !ler(base + F_COVA, antes, T_COVA)) falha("O código do jogo está diferente do esperado. Nada foi alterado.");
+    P b[12] = {1, base + f}; for (int i = 0; i < n; i++) b[2 + i] = a[i]; P d[2] = {base + BLOCO, base + F_GS + 4}, z[12] = {0}, v[12];
+    if (!ler(base + BLOCO, v, 96) || memcmp(v, z, 96)) falha("Área inesperada na memória. Reabra o jogo e tente de novo.");
+    uint8_t c[T_COVA]; size_t t = ch_f - ch_i; if (t > T_COVA) falha("Erro interno."); memcpy(c, ch_i, t); memcpy(c + (ch_d - ch_i), d, 16);
+    signal(SIGTERM, sinal2); signal(SIGINT, sinal2); signal(SIGHUP, sinal2); atexit(devolve); onde = F_GS; orig = ORIG2;
+    grava(base + BLOCO, b, 96); ocupada = 1; grava(base + F_COVA, c, t); desviado = 1; g4(base + F_GS, 0x14000000 | (((F_COVA - F_GS) >> 2) & 0x3ffffff));
+    int e = 1; for (int i = 0; i < 100 && e != 3; i++) { usleep(40000); e = i4(base + BLOCO); if (kill(pid, 0)) { desviado = ocupada = 0; falha("O jogo fechou."); } if (i > 60 && e == 1) break; }
+    devolve(); e = i4(base + BLOCO); ler(base + BLOCO, v, 96); if (e != 2) grava(base + BLOCO, z, 96);
+    if (cod(F_GS) != ORIG2) falha("Não consegui desfazer o desvio. Reabra o jogo.");
+    if (e == 1) falha("O jogo está parado. Volte a jogar, sem menu do jogo aberto, e tente de novo."); if (e != 3) falha("O jogo não respondeu a tempo. Confira na partida.");
+    return v[11];
+}
+// tabelas robin_hood do jogo: chave de k bytes + ponteiro; um byte de controle por casa (0 = vazia)
+static uint8_t *tabela(P t, int k, int *cap) {
+    P v = p8(t + 8), f = p8(t + 16); *cap = 0; if (!v || f <= v || f - v > 16u << 20 || (f - v) % (k + 8)) falha("Tabela inesperada na memória. Nada foi alterado.");
+    int n = (f - v) / (k + 8); uint8_t *d = malloc(f - v), *c = malloc(n); if (!ler(v, d, f - v) || !ler(f, c, n)) falha("Tabela inesperada na memória. Nada foi alterado.");
+    for (int i = 0; i < n; i++) if (!c[i]) d[i * (k + 8)] = 0; free(c); *cap = n; return d;
+}
+static P ponteiro(const uint8_t *e, int k) { P x; memcpy(&x, e + k, 8); return x & 0x00ffffffffffffffull; }
+static P real(void) { return dados + 0x60; }
+static const struct { int tab, id, nome; } TI[] = {{0x330, 0xc8, 0x154}, {0, 0, 0}, {0x3d8, 0x150, 0x270}};   // 0 substancia, 2 produto
+static uint32_t mistura(const uint8_t *s) { uint32_t h = 2166136261u; for (int i = 0; i < 32 && s[i]; i++) h = (h ^ s[i]) * 16777619u; return h & 0x3ffff; }
+// contadores internos do jogo (reputacao, povoado, moedas) que ficam na tabela de materiais mas nao sao itens
+static int contador(const char *e) { static const char *N[] = {"SET_", "TEAM_", "UNITS", "QUICKSILVER", "TECHFRAG", "NEW_PERK", 0}; for (int i = 0; N[i]; i++) if (!strncmp(e, N[i], strlen(N[i]))) return 1; return strstr(e, "_STAND") != 0; }
+static void itens(void) {   // ITEMDB|tipo|ID|nome no idioma do jogo
+    int n, m; uint8_t *t = tabela(p8(base + 0x3cbf688) + 0x2218, 32, &n); int *h = calloc(0x40000, sizeof(int)); if (n > 0x30000) falha("Tabela inesperada na memória. Nada foi alterado.");
+    for (int i = 0; i < n; i++) if (t[i * 40]) { uint32_t j = mistura(t + i * 40); while (h[j]) j = (j + 1) & 0x3ffff; h[j] = i + 1; }
+    printf("OK|itens\n");
+    for (int k = 0; k <= 2; k += 2) { uint8_t *d = tabela(real() + TI[k].tab, 16, &m);
+        for (int i = 0; i < m; i++) { uint8_t *e = d + i * 24; if (!*e || memchr(e, '#', 16) || !memchr(e, 0, 16) || (!k && contador((char *)e))) continue; uint8_t c[33] = ""; char s[240] = "", o[240]; ler(ponteiro(e, 16) + TI[k].nome, c, 32); int z = 0;
+            if (*c) for (uint32_t j = mistura(c); h[j]; j = (j + 1) & 0x3ffff) if (!strncmp((char *)t + (h[j] - 1) * 40, (char *)c, 32)) { P x = ponteiro(t + (h[j] - 1) * 40, 32); for (int g = sizeof s - 1; g > 0 && !ler(x, s, g); g /= 2); break; }
+            s[239] = 0; for (int j = 0, tag = 0; s[j]; j++) { if (s[j] == '<') tag = 1; else if (s[j] == '>') tag = 0; else if (!tag) o[z++] = s[j] == '|' || (uint8_t)s[j] < 32 ? ' ' : s[j]; } o[z] = 0; printf("ITEMDB|%d|%s|%s\n", k, e, o); }
+        free(d); }
+}
+static int dado[2];
+static void dar(int inv_, int tipo, const char *id, int qt) {
+    static const int ESC[] = {0, 4, 6}; int m; if (inv_ < 0 || inv_ > 2 || (tipo != 0 && tipo != 2) || strlen(id) > 15 || (!tipo && contador(id))) falha("Item desconhecido."); if (qt < 1 || qt > 99999) falha("Escolha uma quantidade de 1 a 99.999.");
+    I s; if (!abre(loja(inv_), &s)) falha("Esse inventário não está disponível."); 
+    uint8_t *d = tabela(real() + TI[tipo].tab, 16, &m); P q = 0; for (int i = 0; i < m; i++) if (d[i * 24] && !strncmp((char *)d + i * 24, id, 16)) q = ponteiro(d + i * 24, 16);
+    char c[17] = ""; if (!q || !ler(q + TI[tipo].id, c, 16) || strcmp(c, id)) falha("Item desconhecido.");
+    P a[5] = {ps, ESC[inv_], q, qt, 0}; int r = (int)chama(tipo ? F_DAPRO : F_DASUB, a, 5); if (r < 0) r = 0; if (r > qt) r = qt; dado[0] = qt - r; dado[1] = qt;
+}
+#define PSAVE "/proc/1/root/data/data/com.nms.port/files/Library/Application Support/HelloGames/NMS"
+static int64_t mais_novo(void) { int64_t m = 0; DIR *d = opendir(PSAVE); struct dirent *e; char b[600]; struct stat s; while (d && (e = readdir(d))) { size_t n = strlen(e->d_name); if (strncmp(e->d_name, "save", 4) || n < 4 || strcmp(e->d_name + n - 3, ".hg")) continue; snprintf(b, 600, "%s/%s", PSAVE, e->d_name); if (!stat(b, &s)) { int64_t t = s.st_mtim.tv_sec * 1000000000ll + s.st_mtim.tv_nsec; if (t > m) m = t; } } if (d) closedir(d); return m; }
+static void salvar(void) {   // os mesmos argumentos que o farol e a nave usam
+    P sim = dados + 0x4c3df0, g = dados + 0xd80, w = g + 0x4b5074; int x = i4(sim + 0x24c000 + 0x1f9c);
+    if (i4(sim + 0x24c000 + 0x1f8c) || x == 2 || x == 3) falha("Não dá para salvar durante uma viagem ou carregamento. Espere chegar e tente de novo.");
+    if (i4(ps + 0x88c) < 1) falha("Não dá para salvar com o personagem morto.");
+    if (p8(w + 4)) falha("O jogo já está salvando. Espere um instante e tente de novo.");
+    int64_t antes_ = mais_novo(); P a[9] = {g, 0x50, 1, 0, 0, 0, 0, 0, 0xffffffffu}; P r = chama(F_SALVA, a, 9); if (!(r & 0xff)) falha("O jogo recusou salvar agora. Tente de novo em outro momento.");
+    for (int i = 0; i < 80; i++) { usleep(100000); if (mais_novo() > antes_ && !p8(w + 4)) { printf("OK|salvo\n"); return; } } falha("O jogo aceitou o pedido, mas não vi o arquivo do save mudar. Confira antes de fechar o jogo.");
 }
 // --- perigos do ambiente: tempos (s) ate gastar a protecao e entre danos. Multiplicar o tempo reduz o efeito.
 // So na memoria: volta ao normal quando o jogo fecha
@@ -168,12 +229,24 @@ static void idioma(const char *q) {
     char copia[400]; snprintf(copia, 400, "%s.menu-original", OPC); FILE *g = fopen(copia, "wx"); if (g) { fwrite(t, 1, s.st_size, g); fclose(g); chown(copia, s.st_uid, s.st_gid); chmod(copia, 0600); }
     if (pwrite(f, n, z, 0) != (ssize_t)z || ftruncate(f, z)) falha("Não consegui gravar as opções do jogo."); close(f); printf("OK|idioma\n");
 }
+#ifdef TESTE
+static void tira(int inv_, int tipo, const char *id, int qt) {   // so para desfazer os testes
+    static const int ESC[] = {0, 4, 6}; E48 e; memset(&e, 0, 48); strcpy(e.id, id); e.x = e.y = -1; e.q = qt; e.max = 9999; e.tipo = tipo; e.r[1] = 1; P x = base + BLOCO + 0x100; grava(x, &e, 48);
+    P a[5] = {ps, ESC[inv_], x, 0xffffffffffffffffull, 0}; int r = (int)chama(0x33f05c, a, 5); memset(&e, 0, 48); grava(x, &e, 48); printf("TIRA|%d\n", r);
+}
+#endif
 int main(int c, char **v) {
     const char *q = c > 1 ? v[1] : "estado"; long a = c > 2 ? atol(v[2]) : 0;
     signal(SIGTERM, sinal); signal(SIGINT, sinal); signal(SIGHUP, sinal); signal(SIGPIPE, sinal);
     if (!strcmp(q, "idioma")) { idioma(c > 2 ? v[2] : ""); return 0; }
     acha(); if (!strcmp(q, "estado")) { estado(); palavras(); perigos(); return 0; }
-    sem_multi(); if (!strcmp(q, "manter")) { manter(a); return 0; }
+    if (!strcmp(q, "manter")) { manter(a); return 0; }
+    if (!strcmp(q, "itens")) { itens(); return 0; }
+    if (!strcmp(q, "salvar")) { salvar(); return 0; }
+    if (!strcmp(q, "dar") && c > 5) { dar(a, atoi(v[3]), v[4], atoi(v[5])); goto fim; }
+#ifdef TESTE
+    if (!strcmp(q, "tira")) { tira(a, atoi(v[3]), v[4], atoi(v[5])); goto fim; }
+#endif
     atexit(solta); parado = 1; kill(pid, SIGSTOP); usleep(20000);
     if (!strcmp(q, "unidades") || !strcmp(q, "nanites") || !strcmp(q, "mercurio")) {
         P x = ps + (*q == 'u' ? 0x894 : *q == 'n' ? 0x898 : 0x89c); int64_t t = (int64_t)(uint32_t)i4(x) + a; g4(x, (int32_t)(uint32_t)(t < 0 ? 0 : t > 4000000000ll ? 4000000000ll : t)); mexeu();
@@ -182,19 +255,9 @@ int main(int c, char **v) {
     else if (!strcmp(q, "espacos")) {
         I s; if (!abre(loja(0), &s) || s.w != 10 || s.h != 12) falha("Inventário inesperado. Nada foi alterado."); if (livres(&s) != i2(s.s + 0x84)) falha("Contagem de espaços inesperada. Nada foi alterado.");
         for (int y = 0; y < s.h; y++) { P b = 0; ler(s.s + 8 * y, &b, 8); b |= (1ull << s.w) - 1; grava(s.s + 8 * y, &b, 8); } int16_t t = s.w * s.h; grava(s.s + 0x84, &t, 2); mexeu();
-    } else if (!strcmp(q, "novo") && c > 4) {
-        I s; E48 e, d; const char *id = v[3]; int qt = atoi(v[4]), i, x, y; if (!abre(loja(a), &s)) falha("Inventário inesperado. Nada foi alterado.");
-        if (strlen(id) > 15) falha("Item desconhecido."); for (const char *k = id; *k; k++) if (!isupper(*k) && !isdigit(*k) && *k != '_') falha("Item desconhecido.");
-        for (i = 0; i < s.n; i++) if (item(&s, i, &e) && !strcmp(e.id, id) && e.q < e.max) { long t = (long)e.q + qt; g4(s.e + 48 * i + 24, t > e.max ? e.max : t); mexeu(); goto fim; }
-        if (!s.n) falha("Esse inventário está vazio. Pegue qualquer item no jogo primeiro e tente de novo.");
-        if (s.n >= s.cap) falha("O jogo ainda não reservou memória para mais um item. Pegue mais um item diferente no jogo e tente de novo.");
-        for (y = 0; y < s.h; y++) for (x = 0; x < s.w; x++) { if (!valido(&s, x, y)) continue; for (i = 0; i < s.n; i++) if (i4(s.e + 48 * i + 16) == x && i4(s.e + 48 * i + 20) == y) break; if (i == s.n) goto vaga; }
-        falha("Não há espaço livre nesse inventário.");
-    vaga: memset(&e, 0, 48); strcpy(e.id, id); e.x = x; e.y = y; e.max = 9999; for (i = 0; i < s.n; i++) if (item(&s, i, &d) && d.tipo == 0) { e.max = d.max; break; }
-        e.q = qt < 1 ? 1 : qt > e.max ? e.max : qt; e.r[1] = 1; memset(&d, 0, 48); d.x = x; d.y = y; d.max = 100; d.r[1] = 1;   // "antes: vazio", como o jogo registra
-        grava(s.e + 48 * s.n, &e, 48); if (s.e2 && s.n2 >= 0 && s.n2 < s.cap2 && s.cap2 <= 512) { grava(s.e2 + 48 * s.n2, &d, 48); g4(s.s + 0x9c, s.n2 + 1); } g4(s.s + 0x8c, s.n + 1); mexeu();
     } else if (!strcmp(q, "aprender")) aprende(a, c > 3 ? atoi(v[3]) : 0);
     else if (!strcmp(q, "perigo") && c > 3) reduz(a, atoi(v[3]));
     else falha("Comando desconhecido.");
-fim: solta(); estado(); palavras(); perigos(); return 0;
+    solta();
+fim: estado(); if (dado[1]) printf("DADO|%d|%d\n", dado[0], dado[1]); palavras(); perigos(); return 0;
 }

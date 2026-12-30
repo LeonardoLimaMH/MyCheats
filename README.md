@@ -44,7 +44,7 @@ Menu flutuante para a partida offline: soma tropas e dá cartas. Exige root. O A
 Pasta: [`Android/NoMansSky_7.16.7_com.nms.port`](Android/NoMansSky_7.16.7_com.nms.port) (`com.nms.port`, port não oficial, **somente** versão 7.16.7)
 
 Menu flutuante para jogar offline: valores, itens, línguas das raças e redução de perigos. Exige root. O APK está em
-[Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/nms-7.16.7-menu-1.2).
+[Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/nms-7.16.7-menu-1.4).
 
 ## Como usar no PS4
 1. Ative o FTP do GoldHEN (porta 2121).

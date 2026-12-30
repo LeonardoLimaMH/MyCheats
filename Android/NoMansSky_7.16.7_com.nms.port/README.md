@@ -9,7 +9,7 @@ Menu flutuante para jogar No Man's Sky **offline** no port não oficial para And
 | Versão | **somente** 7.16.7 (arm64) |
 | Exige | root (testado com KernelSU) e permissão de sobreposição de tela |
 
-O APK do menu está em [Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/nms-7.16.7-menu-1.2). O jogo não está incluído, e o menu
+O APK do menu está em [Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/nms-7.16.7-menu-1.4). O jogo não está incluído, e o menu
 não mexe na compra do jogo completo.
 
 ## O que faz
@@ -17,7 +17,9 @@ não mexe na compra do jogo completo.
 |---|---|---|
 | Valores | Soma unidades, nanites e mercúrio | Unidades |
 | Valores | Recarrega proteção, suporte de vida, armas e combustível | Sim |
-| Itens | Completa quantidades e adiciona 33 recursos no traje, na nave e no porão | Só somar a um item que já existe |
+| Valores | Salva o jogo em qualquer lugar, no save manual, como o farol | Sim |
+| Itens | Busca por texto entre quase 4.900 itens e materiais e adiciona a quantidade que você digitar | Sim, no traje |
+| Itens | Completa as quantidades do traje, da nave ou do porão | Não |
 | Itens | Libera os 120 espaços do traje | Não |
 | Travar | Segura vida, escudo, cargas e jetpack enquanto estiver ligado | Em parte |
 | Línguas | Aprende a quantidade de palavras que você digitar: Gek, Vy'keen, Korvax, Autófagos ou Atlas | Sim |
@@ -34,13 +36,14 @@ não mexe na compra do jogo completo.
 ## Bom saber
 - **Línguas:** use com o jogo rodando, a pé e sem menu do jogo aberto. O menu não desfaz o que foi aprendido.
 - **Perigos:** ficam só na memória e voltam ao normal quando o jogo fecha.
-- **Itens:** o inventário precisa já ter um item, e o jogo precisa ter memória reservada para mais um. Se não tiver, o menu recusa e avisa.
-- **Multiplayer:** se a opção estiver ligada no jogo, o menu não altera nada.
+- **Itens e salvar:** use com o jogo rodando, sem menu do jogo aberto. Os nomes aparecem no idioma do jogo. Cerca de 200 itens não têm nome e aparecem só com o código. Se não couber tudo, o menu diz quantos entraram.
+- **Salvar:** substitui o save manual anterior. É recusado durante viagens, carregamentos ou com o personagem morto.
+- **Multiplayer:** o menu não verifica se a opção está ligada. Deixe desligada, para não afetar outros jogadores nem arriscar sua conta.
 - **Só nesta versão:** antes de gravar, ele confere a identidade (UUID) do executável do jogo. Se for outra, para e avisa.
 
 ## Como funciona
 - `src/motor.c`: programa que roda como root e lê e altera a partida pela memória do jogo.
-- **Línguas:** por um instante, ele faz o próprio jogo chamar a rotina de aprender palavras, e depois devolve o código original.
+- **Línguas, itens e salvar:** por um instante, ele faz o próprio jogo chamar a rotina dele para isso, e depois devolve o código original.
 - `app/`: app com o botão flutuante, que chama o motor com `su`. Não pede acesso à internet.
 - `montar.sh` e `assina.py`: montam e assinam o APK no Termux.
 
