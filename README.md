@@ -40,6 +40,12 @@ Pasta: [`Android/War_8.0.37_br.com.grow.war`](Android/War_8.0.37_br.com.grow.war
 Menu flutuante para a partida offline: soma tropas e dá cartas. Exige root. O APK está em
 [Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/war-8.0.37-menu-1.0).
 
+### No Man's Sky
+Pasta: [`Android/NoMansSky_7.16.7_com.nms.port`](Android/NoMansSky_7.16.7_com.nms.port) (`com.nms.port`, port não oficial, **somente** versão 7.16.7)
+
+Menu flutuante para jogar offline: valores, itens, línguas das raças e redução de perigos. Exige root. O APK está em
+[Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/nms-7.16.7-menu-1.2).
+
 ## Como usar no PS4
 1. Ative o FTP do GoldHEN (porta 2121).
 2. Veja se já existe `/data/GoldHEN/cheats/json/CUSAxxxxx_VV.VV.json` no console.
