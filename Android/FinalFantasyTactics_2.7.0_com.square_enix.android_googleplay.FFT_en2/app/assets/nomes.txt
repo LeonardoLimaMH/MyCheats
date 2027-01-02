@@ -29,7 +29,7 @@ I|28|Espada de Diamante|Diamond Sword
 I|29|Espada Gélida|Icebrand
 I|30|Lâmina das Runas|Runeblade
 I|31|Nagnarok|Nagnarok
-I|32|Lâmina Matéria|Materia Blade
+I|32|Lâmina Materia|Materia Blade
 I|33|Defensora|Defender
 I|34|Salve a Rainha|Save the Queen
 I|35|Excalibur|Excalibur
@@ -75,7 +75,7 @@ I|74|Revólver Glacial|Glacial Gun
 I|75|Revólver Flamejante|Blaze Gun
 I|76|Revólver de Choque|Blaster
 I|77|Besta de Mão|Bowgun
-I|78|Matadora Cavaleiros|Knightslayer
+I|78|Mata-Cavaleiros|Knightslayer
 I|79|Besta|Crossbow
 I|80|Besta Venenosa|Poison Bow
 I|81|Besta de Caça|Hunting Bow
@@ -123,7 +123,7 @@ I|122|Shuriken|Shuriken
 I|123|Fuma Shuriken|Fuma Shuriken
 I|124|Yagyu Darkrood|Yagyu Darkrood
 I|125|Bomba Explosiva|Flameburst Bomb
-I|126|Bomba de Água|Snowmelt Bomb
+I|126|Bomba de Gelo|Snowmelt Bomb
 I|127|Bomba de Choque|Spark Bomb
 I|128|Escudo|Escutcheon
 I|129|Broquel|Buckler
@@ -150,7 +150,7 @@ I|149|Elmo Dourado|Golden Helm
 I|150|Elmo Fechado|Close Helmet
 I|151|Elmo de Diamante|Diamond Helm
 I|152|Elmo de Platina|Platinum Helm
-I|153|Elmo de Jóias|Circlet
+I|153|Elmo de Joias|Circlet
 I|154|Elmo de Cristal|Crystal Helm
 I|155|Elmo Genji|Genji Helm
 I|156|Elmo Grandioso|Grand Helm
@@ -191,11 +191,11 @@ I|190|Colete de Mythril|Mythril Vest
 I|191|Colete de Diamante|Adamant Vest
 I|192|Veste de Mago|Wizard Clothing
 I|193|Brigandine|Brigandine
-I|194|Kimono de Jujitsu|Jujitsu Gi
-I|195|Kimono do Poder|Power Garb
+I|194|Quimono de Jujitsu|Jujitsu Gi
+I|195|Quimono do Poder|Power Garb
 I|196|Veste de Gaia|Gaia Gear
-I|197|Kimono Ninja|Ninja Gear
-I|198|Kimono Negro|Black Garb
+I|197|Quimono Ninja|Ninja Gear
+I|198|Quimono Negro|Black Garb
 I|199|Roupa Emborrachada|Rubber Suit
 I|200|Manto de Cânhamo|Hempen Robe
 I|201|Manto de Seda|Silken Robe
@@ -272,7 +272,7 @@ I|275|Durandal|Durandal
 I|276|Gae Bolg|Gae Bolg
 I|277|Gungnir|Gungnir
 I|288|Escudo Onion|Onion Shield
-I|289|Escudo Desvaneio|Reverie Shield
+I|289|Escudo do Devaneio|Reverie Shield
 I|292|Elmo Vanguarda|Vanguard Helm
 I|293|Elmo Onion|Onion Helm
 I|294|Chapéu de Acácia|Acacia Hat

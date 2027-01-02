@@ -1,0 +1,18 @@
+Final Fantasy Tactics: The War of the Lions 2.7.0 (Android) em português do Brasil - tradução 2.0
+
+1. No Termux: pkg install python ffmpeg python-numpy python-pillow
+2. Extraia este pacote em uma pasta do Termux e feche o jogo.
+3. Nessa pasta: bash instalar.sh videos
+   Demora alguns minutos, porque os vídeos são legendados no seu celular, a partir do seu jogo.
+   Sem os vídeos é rápido e basta o Python: bash instalar.sh
+Exige root, o jogo instalado na versão 2.7.0 e cerca de 1,2 GB livres (2,5 GB com os vídeos).
+Quem já usa a versão 1.0 só precisa repetir os passos acima.
+
+Ao reiniciar o celular a tradução desliga. Com o jogo fechado, religue no Menu FFT ou, com root:
+  sh /data/adb/fftpt/fft-pt.sh liga
+Para voltar ao inglês: sh /data/adb/fftpt/fft-pt.sh desliga
+
+Base: tradução de fãs para PSP, versão 1.2 (PO.B.R.E, TransXeno e RHBR), de Rafael Quinalha, Kuroi e Raee.
+Colaboração: Izidour, solidsnic e Ondinha. Aqui ela foi adaptada, corrigida e completada para Android.
+É de graça e não pode ser vendida. Este pacote não contém os arquivos nem os vídeos do jogo.
+Fontes das legendas e imagens: EB Garamond, Fondamento, Instrument Serif, Marcellus SC e Quattrocento Sans (licença OFL, na pasta legendas/fontes).

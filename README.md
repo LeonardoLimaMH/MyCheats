@@ -49,8 +49,8 @@ Menu flutuante para jogar offline: valores, itens, línguas das raças e reduç�
 ### Final Fantasy Tactics: The War of the Lions
 Pasta: [`Android/FinalFantasyTactics_2.7.0_com.square_enix.android_googleplay.FFT_en2`](Android/FinalFantasyTactics_2.7.0_com.square_enix.android_googleplay.FFT_en2) (**somente** versão 2.7.0)
 
-Menu flutuante (gil, itens, nível, PP, Bravura e Fé) e tradução para português do Brasil. Exige root. O APK e a tradução estão em
-[Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/fft-2.7.0-menu-1.0).
+Menu flutuante (gil, itens, nível, PP, Bravura e Fé) e tradução 2.0 para português do Brasil, com vídeos legendados. Exige root. O APK e a tradução estão em
+[Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/fft-2.7.0-ptbr-2.0).
 
 ## Como usar no PS4
 1. Ative o FTP do GoldHEN (porta 2121).
