@@ -37,14 +37,20 @@ testados pelo menu do GoldHEN. O "20 Shop Currency" foi testado aplicado direto 
 ### War
 Pasta: [`Android/War_8.0.37_br.com.grow.war`](Android/War_8.0.37_br.com.grow.war) (`br.com.grow.war`, **somente** versão 8.0.37)
 
-Menu flutuante para a partida offline: soma tropas e dá cartas. Exige root. O APK está em
-[Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/war-8.0.37-menu-1.0).
+Menu flutuante para a partida offline: define tropas e dá cartas. Exige root. O APK está em
+[Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/war-8.0.37-menu-2.0).
 
 ### No Man's Sky
 Pasta: [`Android/NoMansSky_7.16.7_com.nms.port`](Android/NoMansSky_7.16.7_com.nms.port) (`com.nms.port`, port não oficial, **somente** versão 7.16.7)
 
 Menu flutuante para jogar offline: valores, itens, línguas das raças e redução de perigos. Exige root. O APK está em
-[Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/nms-7.16.7-menu-1.4).
+[Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/nms-7.16.7-menu-2.1).
+
+### Final Fantasy Tactics: The War of the Lions
+Pasta: [`Android/FinalFantasyTactics_2.7.0_com.square_enix.android_googleplay.FFT_en2`](Android/FinalFantasyTactics_2.7.0_com.square_enix.android_googleplay.FFT_en2) (**somente** versão 2.7.0)
+
+Menu flutuante (gil, itens, nível, PP, Bravura e Fé) e tradução para português do Brasil. Exige root. O APK e a tradução estão em
+[Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/fft-2.7.0-menu-1.0).
 
 ## Como usar no PS4
 1. Ative o FTP do GoldHEN (porta 2121).

@@ -1,0 +1,4 @@
+*.apk
+*.so
+__pycache__/
+*.patch.xz

@@ -1,13 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.warmenu" android:versionCode="1" android:versionName="1.0">
-  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="33"/>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="br.warmenu" android:versionCode="2" android:versionName="2.0">
+  <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
-  <application android:label="Menu War" android:icon="@android:drawable/ic_menu_compass" android:extractNativeLibs="true" android:allowBackup="false" android:theme="@android:style/Theme.DeviceDefault">
+  <queries><package android:name="br.com.grow.war"/></queries>
+  <application android:label="Menu War" android:icon="@mipmap/icone" android:extractNativeLibs="true" android:allowBackup="false" android:enableOnBackInvokedCallback="false" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
     <activity android:name=".Tela" android:exported="true">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
-    <service android:name=".Menu" android:exported="false"/>
+    <service android:name=".Menu" android:exported="false" android:foregroundServiceType="specialUse"><property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Menu flutuante sobre o jogo"/></service>
   </application>
 </manifest>

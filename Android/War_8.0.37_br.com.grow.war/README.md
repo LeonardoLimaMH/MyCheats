@@ -9,23 +9,24 @@ Menu flutuante para a partida **offline** do jogo War.
 | Versão | **somente** 8.0.37 (arm64) |
 | Exige | root (testado com KernelSU) e permissão de sobreposição de tela |
 
-O APK está em [Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/war-8.0.37-menu-1.0).
+O APK está em [Releases](https://github.com/LeonardoLimaMH/MyCheats/releases/tag/war-8.0.37-menu-2.0).
 
 ## O que faz
-| Opção | Efeito |
-|---|---|
-| +5, +20, +100 | Soma tropas para distribuir, no começo da sua vez |
-| +1, +10 | Soma tropas em um território seu ou em todos |
-| Carta no fim do turno | Marca que você conquistou um território, para receber uma carta |
-| Ganhar carta agora | Pega uma carta do baralho, até 5 na mão. Exige já ter recebido uma carta na partida |
-| Fazer 3 cartas combinarem | Troca cartas suas por outras do baralho, para formar um conjunto válido |
+| Seção | Efeito | Testado em partida |
+|---|---|---|
+| Jogada | Soma 5, 20 ou 100 tropas para distribuir, no começo da sua vez | Sim |
+| Jogada | Deixa um número exato de tropas para distribuir | Não |
+| Territórios | Deixa um território seu com o número exato de tropas que você escolher | Não |
+| Territórios | Soma 1 ou 10 tropas em todos os seus territórios | Sim, na versão 1.0 |
+| Cartas | Marca que você conquistou um território, para receber uma carta no fim do turno | Sim, na versão 1.0 |
+| Cartas | Pega uma carta do baralho, até 5 na mão. Exige já ter recebido uma carta na partida | Sim, na versão 1.0 |
+| Cartas | Troca cartas suas por outras do baralho, para formar um conjunto válido | Sim, na versão 1.0 |
 
 ## Como usar
-1. Instale o `MenuWar.apk` e abra o **Menu War**.
-2. Toque em **Liberar sobreposição**.
-3. No gerenciador de root, libere o **Menu War**.
-4. Toque em **Testar root** e em **Ligar o menu**.
-5. Abra uma partida offline e toque no botão **W**, na sua vez.
+1. Instale o `MenuWar.apk`, abra o **Menu War** e permita que ele apareça sobre o jogo.
+2. No gerenciador de root, libere o **Menu War** e toque em **Testar**.
+3. Toque em **Ligar e abrir o jogo**.
+4. Abra uma partida offline e toque no tanque, na sua vez.
 
 O número de tropas na tela pode se atualizar só na jogada seguinte.
 

@@ -76,9 +76,9 @@ static void estado(void) {
 static void minhaVez(void) { if (!vez) falha("Espere a sua vez de jogar."); }
 static P terr(P l, int id, P dono) { L t = lista(l); for (int i = 0; i < t.n; i++) { P x = el(t, i); if (i4(p8(x + 0x28) + 0x10) == id) return p8(x + 0x20) == dono ? x : 0; } return 0; }
 static int limite(int v, int m) { return v < 1 ? 1 : v > m ? m : v; }
-static void somaTerr(int id, int n) {
+static void somaTerr(int id, int n, int exato) {
     P a = terr(p8(srv + 0x28), id, euS), b = terr(p8(gs + 0x28), id, eu); if (!a || !b) falha("Esse território não é seu.");
-    campo(a, "_amountArmy", 0x30); int v = limite(i4(a + 0x30) + n, 999); g4(a + 0x30, v); g4(b + 0x30, v);
+    campo(a, "_amountArmy", 0x30); int v = limite(exato ? n : i4(a + 0x30) + n, 999); g4(a + 0x30, v); g4(b + 0x30, v);
 }
 static void tira(L *d, int i) { P u = el(*d, d->n - 1); g8(d->it + 0x20 + 8 * i, u); g8(d->it + 0x20 + 8 * (d->n - 1), 0); tam(d, d->n - 1); }
 static void contaCartas(int n) { g4(eu + 0x78, n); g4(euS + 0x78, n); }
@@ -87,13 +87,14 @@ int main(int c, char **v) {
     acha(); if (!strcmp(q, "estado")) { estado(); return 0; }
     atexit(solta); parado = 1; kill(pid, SIGSTOP); usleep(30000);   // pausa curta: as duas copias mudam juntas
     if (!eh(p8(gm + 0x68), "LocalServer")) falha("Esta partida não é offline.");
-    if (!strcmp(q, "turno")) {
+    if (!strcmp(q, "turno") || !strcmp(q, "turnopor")) {
         minhaVez(); if (fase != 0) falha("Só dá para somar tropas na fase de distribuir, no começo da sua vez.");
         L s = lista(p8(srv + 0x58)), g = lista(p8(gs + 0x40)); if (s.n < 1 || s.n != g.n) falha("O jogo não está esperando tropas agora.");
         int t = i4(s.it + 0x20 + 4 * (s.n - 1)); if (t < 1 || t != i4(g.it + 0x20 + 4 * (g.n - 1))) falha("Deixe pelo menos 1 tropa por distribuir e tente de novo.");
-        t = limite(t + a, 500); g4(s.it + 0x20 + 4 * (s.n - 1), t); g4(g.it + 0x20 + 4 * (g.n - 1), t);
-    } else if (!strcmp(q, "terr")) { minhaVez(); somaTerr(a, b); }
-    else if (!strcmp(q, "todos")) { minhaVez(); L t = lista(p8(srv + 0x28)); for (int i = 0; i < t.n; i++) { P x = el(t, i); if (p8(x + 0x20) == euS) somaTerr(i4(p8(x + 0x28) + 0x10), a); } }
+        t = limite(q[5] ? a : t + a, 500); g4(s.it + 0x20 + 4 * (s.n - 1), t); g4(g.it + 0x20 + 4 * (g.n - 1), t);
+    } else if (!strcmp(q, "terr")) { minhaVez(); somaTerr(a, b, 0); }
+    else if (!strcmp(q, "terrpor")) { minhaVez(); somaTerr(a, b, 1); }
+    else if (!strcmp(q, "todos")) { minhaVez(); L t = lista(p8(srv + 0x28)); for (int i = 0; i < t.n; i++) { P x = el(t, i); if (p8(x + 0x20) == euS) somaTerr(i4(p8(x + 0x28) + 0x10), a, 0); } }
     else if (!strcmp(q, "conquista")) { minhaVez(); uint8_t um = 1; grava(srv + 0x45, &um, 1); }
     else if (!strcmp(q, "carta") || !strcmp(q, "combina")) {
         minhaVez(); L s = lista(p8(euS + 0x70)), g = lista(p8(eu + 0x70)), d = lista(p8(srv + 0x30)); if (s.n != g.n) falha("As cartas estão sendo atualizadas. Tente de novo.");

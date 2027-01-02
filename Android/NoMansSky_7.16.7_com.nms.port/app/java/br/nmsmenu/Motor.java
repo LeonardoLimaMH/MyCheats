@@ -3,6 +3,7 @@ import java.io.*;
 import android.content.Context;
 class Motor {
   static final String SEM_ROOT = "ERRO|Sem acesso root. Abra o KernelSU, libere o app Menu NMS em Superusuário e tente de novo.";
+  static Process manter(Context c, int t) throws IOException { return Runtime.getRuntime().exec(new String[]{"su", "-c", c.getApplicationInfo().nativeLibraryDir + "/libmotor.so manter " + t}); }
   static String roda(Context c, String cmd) {
     Process p = null;
     try {

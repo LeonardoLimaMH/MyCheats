@@ -70,7 +70,7 @@ static void mexeu(void) { P v = 0; if (ler(ps + 0x820, &v, 8)) { v++; grava(ps +
 static void estado(void) {
     printf("OK|%d|%d|%u|%u|%u\n", i4(ps + 0x88c), i4(ps + 0x890), (uint32_t)i4(ps + 0x894), (uint32_t)i4(ps + 0x898), (uint32_t)i4(ps + 0x89c));
     for (int k = 0; k < 3; k++) { I a; E48 e; if (!abre(loja(k), &a)) continue; printf("INV|%d|%s|%d|%d\n", k, NOME[k], a.n, livres(&a));
-        for (int i = 0; i < a.n; i++) if (item(&a, i, &e)) printf("ITEM|%d|%d|%s|%d|%d|%d\n", k, i, e.id, e.q, e.max, e.tipo); }
+        for (int i = 0; i < a.n; i++) if (item(&a, i, &e)) printf("ITEM|%d|%d|%s|%d|%d|%d|%d|%d\n", k, i, e.id, e.q, e.max, e.tipo, e.x, e.y); }
 }
 // recarrega tecnologias (tipo 1). -1 e 1 sao tecnologias sem carga; danificadas ficam como estao
 static void recarrega(P s) {
@@ -142,6 +142,9 @@ static void aprende(int raca, int qtd) {   // qtd 0 = todas. Para no total pedid
 #define F_SALVA 0x2765c4ull
 #define F_DASUB 0x340470ull
 #define F_DAPRO 0x340704ull
+#define F_TROCA 0x30c72cull
+#define F_TIRA 0x30d4fcull
+#define F_MAXIMO 0x2a6a5cull
 #define BLOCO 0x4efb800ull   // sobra no fim da area de dados do jogo, sempre zerada
 static const uint32_t ORIG2 = 0x6dba23e9;   // stp d9, d8, [sp, #-0x60]!
 __asm__(".text\n.balign 8\nch_i:\n stp x29,x30,[sp,#-0x40]!\n str x19,[sp,#0x10]\n str x0,[sp,#0x18]\n str d0,[sp,#0x20]\n mov x29,sp\n ldr x19,ch_d\n ldr w8,[x19]\n cmp w8,#1\n b.ne 1f\n mov w8,#2\n str w8,[x19]\n"
@@ -150,7 +153,7 @@ __asm__(".text\n.balign 8\nch_i:\n stp x29,x30,[sp,#-0x40]!\n str x19,[sp,#0x10]
 extern const uint8_t ch_i[], ch_d[], ch_f[];
 static uint32_t cod(P a) { uint32_t x = 0; ler(base + a, &x, 4); return x; }
 static P chama(P f, const P *a, int n) {
-    if (cod(F_GS) != ORIG2 || cod(F_SALVA) != 0xd10403ff || cod(F_DASUB) != 0xd101c3ff || cod(F_DAPRO) != 0xd101c3ff || !cod(F_COVA) || !ler(base + F_COVA, antes, T_COVA)) falha("O código do jogo está diferente do esperado. Nada foi alterado.");
+    if (cod(F_GS) != ORIG2 || cod(F_SALVA) != 0xd10403ff || cod(F_DASUB) != 0xd101c3ff || cod(F_DAPRO) != 0xd101c3ff || cod(F_TROCA) != 0xd101c3ff || cod(F_TIRA) != 0xa9bd57f6 || cod(F_MAXIMO) != 0xa9be4ff4 || !cod(F_COVA) || !ler(base + F_COVA, antes, T_COVA)) falha("O código do jogo está diferente do esperado. Nada foi alterado.");
     P b[12] = {1, base + f}; for (int i = 0; i < n; i++) b[2 + i] = a[i]; P d[2] = {base + BLOCO, base + F_GS + 4}, z[12] = {0}, v[12];
     if (!ler(base + BLOCO, v, 96) || memcmp(v, z, 96)) falha("Área inesperada na memória. Reabra o jogo e tente de novo.");
     uint8_t c[T_COVA]; size_t t = ch_f - ch_i; if (t > T_COVA) falha("Erro interno."); memcpy(c, ch_i, t); memcpy(c + (ch_d - ch_i), d, 16);
@@ -185,11 +188,31 @@ static void itens(void) {   // ITEMDB|tipo|ID|nome no idioma do jogo
         free(d); }
 }
 static int dado[2];
+static P acha_item(int tipo, const char *id) {
+    int m; if ((tipo != 0 && tipo != 2) || strlen(id) > 15 || (!tipo && contador(id))) falha("Item desconhecido.");
+    uint8_t *d = tabela(real() + TI[tipo].tab, 16, &m); P q = 0; for (int i = 0; i < m; i++) if (d[i * 24] && !strncmp((char *)d + i * 24, id, 16)) q = ponteiro(d + i * 24, 16); free(d);
+    char c[17] = ""; if (!q || !ler(q + TI[tipo].id, c, 16) || strcmp(c, id)) falha("Item desconhecido."); return q;
+}
+static const int ESC[] = {0, 4, 6};   // eInventoryChoice: traje, nave, porao
+// op 0 muda a quantidade, 1 joga fora, 2 troca por outro item. O espaco e achado pela posicao e conferido pelo ID
+static void mexe(int op, int inv_, int x, int y, const char *id, int tipo, const char *novo, int qt) {
+    I s; E48 e; int i; if (inv_ < 0 || inv_ > 2) falha("Inventário desconhecido."); if (!abre(loja(inv_), &s)) falha("Esse inventário não está disponível.");
+    for (i = 0; i < s.n; i++) if (item(&s, i, &e) && e.x == x && e.y == y) break;
+    if (i == s.n || strcmp(e.id, id)) falha("Esse item mudou de lugar ou acabou. A lista foi atualizada; escolha de novo.");
+    if (op != 1 && e.tipo == 1) falha("Tecnologia não tem quantidade nem troca. Jogue fora e adicione outro item."); if (op != 1 && (qt < 1 || qt > 99999)) falha("Escolha uma quantidade de 1 a 99.999.");
+    P el = base + BLOCO + 0x100, ha = base + BLOCO + 0x140; struct { P loja; int esc, qual; } h = {0, ESC[inv_], inv_ ? i4(p8(inv) + 0x18020) : -1}; E48 n = e;
+    if (op == 2) {
+        acha_item(tipo, novo); memset(n.id, 0, 16); strcpy(n.id, novo); n.tipo = tipo; n.dano = 0; grava(el, &n, 48); P a[2] = {s.s, el}; int m = (int)chama(F_MAXIMO, a, 2); if (m < 1 || m > 1000000) falha("O jogo não informou o limite desse item. Nada foi alterado."); n.max = m;
+        I t; E48 f; if (!abre(s.s, &t) || !item(&t, i, &f) || memcmp(&f, &e, 48)) falha("O item mudou enquanto eu trocava. Nada foi alterado; tente de novo.");
+    }
+    if (op != 1) { n.q = qt > n.max ? n.max : qt; dado[0] = n.q; dado[1] = qt; }
+    grava(el, &n, 48); grava(ha, &h, 16); P a[3] = {inv, ha, el}; chama(op == 1 ? F_TIRA : F_TROCA, a, 3); uint8_t z[80] = {0}; grava(el, z, 80); mexeu();
+    if (!abre(s.s, &s)) return; for (i = 0; i < s.n; i++) if (item(&s, i, &e) && e.x == x && e.y == y) break;
+    if (op == 1 ? i < s.n : i == s.n || strcmp(e.id, n.id)) falha("O jogo não aceitou a mudança. Confira o inventário.");
+}
 static void dar(int inv_, int tipo, const char *id, int qt) {
-    static const int ESC[] = {0, 4, 6}; int m; if (inv_ < 0 || inv_ > 2 || (tipo != 0 && tipo != 2) || strlen(id) > 15 || (!tipo && contador(id))) falha("Item desconhecido."); if (qt < 1 || qt > 99999) falha("Escolha uma quantidade de 1 a 99.999.");
-    I s; if (!abre(loja(inv_), &s)) falha("Esse inventário não está disponível."); 
-    uint8_t *d = tabela(real() + TI[tipo].tab, 16, &m); P q = 0; for (int i = 0; i < m; i++) if (d[i * 24] && !strncmp((char *)d + i * 24, id, 16)) q = ponteiro(d + i * 24, 16);
-    char c[17] = ""; if (!q || !ler(q + TI[tipo].id, c, 16) || strcmp(c, id)) falha("Item desconhecido.");
+    if (inv_ < 0 || inv_ > 2) falha("Inventário desconhecido."); if (qt < 1 || qt > 99999) falha("Escolha uma quantidade de 1 a 99.999.");
+    I s; if (!abre(loja(inv_), &s)) falha("Esse inventário não está disponível."); P q = acha_item(tipo, id);
     P a[5] = {ps, ESC[inv_], q, qt, 0}; int r = (int)chama(tipo ? F_DAPRO : F_DASUB, a, 5); if (r < 0) r = 0; if (r > qt) r = qt; dado[0] = qt - r; dado[1] = qt;
 }
 #define PSAVE "/proc/1/root/data/data/com.nms.port/files/Library/Application Support/HelloGames/NMS"
@@ -231,7 +254,7 @@ static void idioma(const char *q) {
 }
 #ifdef TESTE
 static void tira(int inv_, int tipo, const char *id, int qt) {   // so para desfazer os testes
-    static const int ESC[] = {0, 4, 6}; E48 e; memset(&e, 0, 48); strcpy(e.id, id); e.x = e.y = -1; e.q = qt; e.max = 9999; e.tipo = tipo; e.r[1] = 1; P x = base + BLOCO + 0x100; grava(x, &e, 48);
+    E48 e; memset(&e, 0, 48); strcpy(e.id, id); e.x = e.y = -1; e.q = qt; e.max = 9999; e.tipo = tipo; e.r[1] = 1; P x = base + BLOCO + 0x100; grava(x, &e, 48);
     P a[5] = {ps, ESC[inv_], x, 0xffffffffffffffffull, 0}; int r = (int)chama(0x33f05c, a, 5); memset(&e, 0, 48); grava(x, &e, 48); printf("TIRA|%d\n", r);
 }
 #endif
@@ -244,6 +267,9 @@ int main(int c, char **v) {
     if (!strcmp(q, "itens")) { itens(); return 0; }
     if (!strcmp(q, "salvar")) { salvar(); return 0; }
     if (!strcmp(q, "dar") && c > 5) { dar(a, atoi(v[3]), v[4], atoi(v[5])); goto fim; }
+    if (!strcmp(q, "mudar") && c > 6) { mexe(0, a, atoi(v[3]), atoi(v[4]), v[5], 0, 0, atoi(v[6])); goto fim; }
+    if (!strcmp(q, "fora") && c > 5) { mexe(1, a, atoi(v[3]), atoi(v[4]), v[5], 0, 0, 0); goto fim; }
+    if (!strcmp(q, "trocar") && c > 8) { mexe(2, a, atoi(v[3]), atoi(v[4]), v[5], atoi(v[6]), v[7], atoi(v[8])); goto fim; }
 #ifdef TESTE
     if (!strcmp(q, "tira")) { tira(a, atoi(v[3]), v[4], atoi(v[5])); goto fim; }
 #endif

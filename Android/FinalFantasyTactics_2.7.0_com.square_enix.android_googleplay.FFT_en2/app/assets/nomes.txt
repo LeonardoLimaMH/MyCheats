@@ -1,0 +1,445 @@
+I|1|Adaga|Dagger
+I|2|Faca de Mithril|Mythril Knife
+I|3|Faca Cegadora|Blind Knife
+I|4|Faca do Silêncio|Mage Masher
+I|5|Adaga de Platina|Platinum Dagger
+I|6|Faca de Parear|Main Gauche
+I|7|Punhal de Orichalcum|Orichalcum Dirk
+I|8|Adaga do Assassino|Assassin's Dagger
+I|9|Faca do Vácuo|Air Knife
+I|10|Faca Reta de Zwill|Zwill Straightblade
+I|11|Lâmina Ninja|Ninja Blade
+I|12|Kunai|Kunai
+I|13|Kodachi|Kodachi
+I|14|Lâmina Longa Ninja|Ninja Longblade
+I|15|Lâmina Silenciadora|Spellbinder
+I|16|Lâmina do Sasuke|Sasuke's Blade
+I|17|Lâmina Iga|Iga Blade
+I|18|Lâmina Koga|Koga Blade
+I|19|Espada Larga|Broadsword
+I|20|Espada Longa|Longsword
+I|21|Espada de Ferro|Iron Sword
+I|22|Espada de Mithril|Mythril Sword
+I|23|Espada Sangrenta|Blood Sword
+I|24|Espada Coral|Coral Sword
+I|25|Espada Anciã|Ancient Sword
+I|26|Espada do Sono|Sleep Blade
+I|27|Espada de Platina|Platinum Sword
+I|28|Espada de Diamante|Diamond Sword
+I|29|Espada Gélida|Icebrand
+I|30|Lâmina das Runas|Runeblade
+I|31|Nagnarok|Nagnarok
+I|32|Lâmina Matéria|Materia Blade
+I|33|Defensora|Defender
+I|34|Salve a Rainha|Save the Queen
+I|35|Excalibur|Excalibur
+I|36|Ragnarok|Ragnarok
+I|37|Lâmina do Caos|Chaos Blade
+I|38|Ashura|Ashura
+I|39|Kotetsu|Kotetsu
+I|40|Osafune|Osafune
+I|41|Murasame|Murasame
+I|42|Ama-no-Murakumo|Ama-no-Murakumo
+I|43|Kiyomori|Kiyomori
+I|44|Muramasa|Muramasa
+I|45|Kiku-ichimonji|Kiku-ichimonji
+I|46|Masamune|Masamune
+I|47|Chirijiraden|Chirijiraden
+I|48|Machado de Batalha|Battle Axe
+I|49|Machado Gigante|Giant's Axe
+I|50|Golpeadora|Slasher
+I|51|Cetro|Rod
+I|52|Cetro Trovão|Thunder Rod
+I|53|Cetro Flamejante|Flame Rod
+I|54|Cetro Gélido|Ice Rod
+I|55|Cetro Venenoso|Poison Rod
+I|56|Cetro do Bruxo|Wizard's Rod
+I|57|Cetro Dracônico|Dragon Rod
+I|58|Cetro da Fé|Rod of Faith
+I|59|Bastão de Carvalho|Oak Staff
+I|60|Bastão Branco|White Staff
+I|61|Bastão da Cura|Healing Staff
+I|62|Bastão Serpente|Serpent Staff
+I|63|Bastão do Mago|Mage's Staff
+I|64|Bastão Dourado|Golden Staff
+I|65|Maça de Zeus|Zeus Mace
+I|66|Bastão Mágico|Staff of the Magi
+I|67|Mangual de Ferro|Iron Flail
+I|68|Maça Incandescente|Flame Mace
+I|69|Maça Estrela|Morning Star
+I|70|Cauda do Escorpião|Scorpion Tail
+I|71|Pistola Romandan|Romandan Pistol
+I|72|Revólver de Mithril|Mythril Gun
+I|73|Atiradora de Pedras|Stoneshooter
+I|74|Revólver Glacial|Glacial Gun
+I|75|Revólver Flamejante|Blaze Gun
+I|76|Revólver de Choque|Blaster
+I|77|Besta de Mão|Bowgun
+I|78|Matadora Cavaleiros|Knightslayer
+I|79|Besta|Crossbow
+I|80|Besta Venenosa|Poison Bow
+I|81|Besta de Caça|Hunting Bow
+I|82|Gastrophetes|Gastrophetes
+I|83|Arco Longo|Longbow
+I|84|Arco de Prata|Silver Bow
+I|85|Arco Congelante|Ice Bow
+I|86|Arco Trovejante|Lightning Bow
+I|87|Arco Ventania|Windslash Bow
+I|88|Arco de Mythril|Mythril Bow
+I|89|Arco Artemis|Artemis Bow
+I|90|Arco Yoichi|Yoichi Bow
+I|91|Arco Perseus|Perseus Bow
+I|92|Harpa de Lamia|Lamia's Harp
+I|93|Harpa Sugadora|Bloodstring Harp
+I|94|Harpa de Fada|Faerie Harp
+I|95|Fólio de Batalha|Battle Folio
+I|96|Bestiário|Bestiary
+I|97|Papiro Codex|Papyrus Codex
+I|98|Omnilex|Omnilex
+I|99|Javelin|Javelin
+I|100|Lança|Spear
+I|101|Lança de Mythril|Mythril Spear
+I|102|Partisan|Partisan
+I|103|Obelisco|Obelisk
+I|104|Lança Sagrada|Holy Lance
+I|105|Bigode de Dragão|Dragon Whisker
+I|106|Javelin|Javelin
+I|107|Vara Cipreste|Cypress Pole
+I|108|Bambu de Batalha|Battle Bamboo
+I|109|Vara Almíscar|Musk Pole
+I|110|Vara de Ferro|Iron Fan
+I|111|Vara Gokuu|Gokuu Pole
+I|112|Vara de Marfim|Ivory Pole
+I|113|Vara Octagonal|Eight-fluted Pole
+I|114|Bigode de Baleia|Whale Whisker
+I|115|Bolsa de Crocodilo|Croakadile Bag
+I|116|Bolsa Estelar|Fallingstar Bag
+I|117|Bolsa de Pantera|Pantherskin Bag
+I|118|Bolsa de Hidra|Hydrascale Bag
+I|119|Tecido Damasco|Damask Cloth
+I|120|Casimira|Cashmere
+I|121|Tecido Ancião|Wyrmweave Silk
+I|122|Shuriken|Shuriken
+I|123|Fuma Shuriken|Fuma Shuriken
+I|124|Yagyu Darkrood|Yagyu Darkrood
+I|125|Bomba Explosiva|Flameburst Bomb
+I|126|Bomba de Água|Snowmelt Bomb
+I|127|Bomba de Choque|Spark Bomb
+I|128|Escudo|Escutcheon
+I|129|Broquel|Buckler
+I|130|Escudo de Bronze|Bronze Shield
+I|131|Escudo Arredondado|Round Shield
+I|132|Escudo de Mythril|Mythril Shield
+I|133|Escudo Dourado|Golden Shield
+I|134|Escudo de Gelo|Ice Shield
+I|135|Escudo de Fogo|Flame Shield
+I|136|Escudo Égide|Aegis Shield
+I|137|Escudo de Diamante|Diamond Shield
+I|138|Escudo de Platina|Platinum Shield
+I|139|Escudo de Cristal|Crystal Shield
+I|140|Escudo Genji|Genji Shield
+I|141|Escudo Kaiser|Kaiser Shield
+I|142|Escudo Veneziano|Venetian Shield
+I|143|Escudo|Escutcheon
+I|144|Elmo de Couro|Leather Helm
+I|145|Elmo de Bronze|Bronze Helm
+I|146|Elmo de Ferro|Iron Helm
+I|147|Barbuta|Barbut
+I|148|Elmo de Mythril|Mythril Helm
+I|149|Elmo Dourado|Golden Helm
+I|150|Elmo Fechado|Close Helmet
+I|151|Elmo de Diamante|Diamond Helm
+I|152|Elmo de Platina|Platinum Helm
+I|153|Elmo de Jóias|Circlet
+I|154|Elmo de Cristal|Crystal Helm
+I|155|Elmo Genji|Genji Helm
+I|156|Elmo Grandioso|Grand Helm
+I|157|Boné de Couro|Leather Cap
+I|158|Chapéu de Plumas|Plumed Hat
+I|159|Capuz Vermelho|Red Hood
+I|160|Gorro|Headgear
+I|161|Chapéu de Mago|Wizard's Hat
+I|162|Boina Verde|Green Beret
+I|163|Bandana|Headband
+I|164|Mitra Cerimonial|Celebrant's Miter
+I|165|Capuz Preto|Black Cowl
+I|166|Presilha Dourada|Gold Hairpin
+I|167|Chapéu Cintilante|Lambent Hat
+I|168|Boina de Ladrão|Thief's Cap
+I|169|Cachusha|Cachusha
+I|170|Barette|Barette
+I|171|Laço|Ribbon
+I|172|Armadura de Couro|Leather Armor
+I|173|Couraça de Linho|Linen Cuirass
+I|174|Armadura de Bronze|Bronze Armor
+I|175|Cota de Malha|Chainmail
+I|176|Armadura de Mythril|Mythril Armor
+I|177|Armadura de Metal|Plate Mail
+I|178|Armadura Dourada|Golden Armor
+I|179|Armadura Diamante|Diamond Armor
+I|180|Armadura de Platina|Platinum Armor
+I|181|Armadura Infantaria|Carabineer Mail
+I|182|Armadura de Cristal|Crystal Mail
+I|183|Armadura Genji|Genji Armor
+I|184|Armadura Espelhada|Mirror Mail
+I|185|Maximillian|Maximillian
+I|186|Roupa|Clothing
+I|187|Jaqueta de Couro|Leather Clothing
+I|188|Veste de Couro|Leather Plate
+I|189|Colete de Malha|Ringmail
+I|190|Colete de Mythril|Mythril Vest
+I|191|Colete de Diamante|Adamant Vest
+I|192|Veste de Mago|Wizard Clothing
+I|193|Brigandine|Brigandine
+I|194|Kimono de Jujitsu|Jujitsu Gi
+I|195|Kimono do Poder|Power Garb
+I|196|Veste de Gaia|Gaia Gear
+I|197|Kimono Ninja|Ninja Gear
+I|198|Kimono Negro|Black Garb
+I|199|Roupa Emborrachada|Rubber Suit
+I|200|Manto de Cânhamo|Hempen Robe
+I|201|Manto de Seda|Silken Robe
+I|202|Manto de Mago|Wizard's Robe
+I|203|Manto Camaleão|Chameleon Robe
+I|204|Manto Branco|White Robe
+I|205|Manto Negro|Black Robe
+I|206|Manto Luminoso|Luminous Robe
+I|207|Manto Nobre|Lordly Robe
+I|208|Botas de Batalha|Battle Boots
+I|209|Botas com Cravos|Spiked Boots
+I|210|Botas Germinas|Germinas Boots
+I|211|Botas de Borracha|Rubber Boots
+I|212|Botas Aladas|Winged Boots
+I|213|Sapatos de Hermes|Hermes Shoes
+I|214|Sapatos Vermelhos|Red Shoes
+I|215|Manopla do Poder|Power Gauntlet
+I|216|Luvas Genji|Genji Glove
+I|217|Luvas Mágicas|Magepower Glove
+I|218|Braçadeiras|Bracer
+I|219|Anel Refletor|Reflect Ring
+I|220|Anel Protetor|Protect Ring
+I|221|Anel Mágico|Magick Ring
+I|222|Anel Amaldiçoado|Cursed Ring
+I|223|Anel de Anjo|Angel Ring
+I|224|Bracelete Diamante|Diamond Bracelet
+I|225|Bracelete de Jade|Jade Armlet
+I|226|Japa Mala|Japa Mala
+I|227|Bracelete Nu Khai|Nu Khai Armband
+I|228|Bracelete Guardião|Guardian Bracelet
+I|229|Capa de Lã|Shoulder Cape
+I|230|Capa de Couro|Leather Cloak
+I|231|Capa do Mago|Mage's Cloak
+I|232|Capa Élfica|Elven Cloak
+I|233|Capa Vampírica|Vampire Cape
+I|234|Capa de Penas|Featherweave Cloak
+I|235|Capa Invisível|Invisibility Cloak
+I|236|Chantage|Chantage
+I|237|Cherche|Cherche
+I|240|Poção|Potion
+I|241|Poção Melhorada|Hi-Potion
+I|242|Poção X|X-Potion
+I|243|Éter|Ether
+I|244|Éter Melhorado|Hi-Ether
+I|245|Elixir|Elixir
+I|246|Antídoto|Antidote
+I|247|Colírio|Eye Drops
+I|248|Ervas Echo|Echo Herbs
+I|249|Beijo da Donzela|Maiden's Kiss
+I|250|Agulha de Ouro|Gold Needle
+I|251|Água Benta|Holy Water
+I|252|Remédio|Remedy
+I|253|Pena de Fênix|Phoenix Down
+I|256|Arauto do Caos|Chaosbringer
+I|257|Arauto da Morte|Deathbringer
+I|258|Arondight|Arondight
+I|259|Balmung|Balmung
+I|260|Valhalla|Valhalla
+I|261|Espada Lunar|Moonblade
+I|262|Espada Onion|Onion Sword
+I|263|Ras Algethi|Ras Algethi
+I|264|Fomalhaut|Fomalhaut
+I|265|Francisca|Francisca
+I|266|Machado Dourado|Golden Axe
+I|267|Orochi|Orochi
+I|268|Lâmina Lua de Seda|Moonsilk Blade
+I|269|Nirvana|Nirvana
+I|270|Despertar|Dreamwaker
+I|271|Cetro Poeira Estelar|Stardust Rod
+I|272|Cetro da Coroa|Crown Scepter
+I|273|Entardecer|Vesper
+I|274|Arco Sagitário|Sagittarius Bow
+I|275|Durandal|Durandal
+I|276|Gae Bolg|Gae Bolg
+I|277|Gungnir|Gungnir
+I|288|Escudo Onion|Onion Shield
+I|289|Escudo Desvaneio|Reverie Shield
+I|292|Elmo Vanguarda|Vanguard Helm
+I|293|Elmo Onion|Onion Helm
+I|294|Chapéu de Acácia|Acacia Hat
+I|295|Diadema de Bronze|Brass Coronet
+I|300|Armadura Grandiosa|Grand Armor
+I|301|Armadura Onion|Onion Armor
+I|302|Bustiê de Minerva|Minerva Bustier
+I|303|Veste Miragem|Mirage Vest
+I|304|Veste do Herói|Brave Suit
+I|305|Manto do Sábio|Sage's Robe
+I|308|Gaius Caligae|Gaius Caligae
+I|309|Luvas do Salteador|Brigand's Gloves
+I|310|Luvas Onion|Onion Gloves
+I|311|Bracelete Estelar|Empyreal Armband
+I|312|Batom Tynar|Tynar Rouge
+I|313|Anel do Sábio|Sage's Ring
+P|1|Escudeiro
+P|2|Escudeiro
+P|3|Escudeiro
+P|4|Escudeiro
+P|5|Cavaleiro Sagrado
+P|6|Cavaleiro da Arca
+P|7|Escudeiro
+P|8|Cavaleiro da Arca
+P|9|Cavaleiro Rúnico
+P|10|Duque
+P|11|Duque
+P|12|Princesa
+P|13|Santo da Espada
+P|14|Alto Confessor
+P|15|Pele de Dragão
+P|16|Diácono
+P|17|Cavaleiro Caído
+P|18|Vidente Vil
+P|19|Ancião
+P|20|Clériga
+P|21|Astrólogo
+P|22|Mecânico
+P|23|Cavaleiro Caído
+P|24|Cardeal
+P|25|Vidente Celestial
+P|26|Vidente Vil
+P|27|Cavaleiro da Arca
+P|28|Plebéia
+P|29|Grão-Duque
+P|30|Cavaleiro Sagrado
+P|31|Templário
+P|32|Cavaleiro Branco
+P|33|Bruxa da Inquisição
+P|34|Mecânico
+P|35|Visconde
+P|36|Caval. Divino(a)
+P|37|Caval. Divino(a)
+P|38|Sorrateiro Noturno
+P|39|Feiticeiro
+P|40|Cavaleiro Branco
+P|41|Vidente Celestial
+P|42|Caval. Divino(a)
+P|43|Mecânico
+P|44|Clériga
+P|45|Assassina
+P|46|Assassina
+P|47|Caval. Divino(a)
+P|48|Clériga
+P|49|Santo Falso
+P|50|Soldado
+P|51|Cavaleiro da Arca
+P|52|Cavaleiro Sagrado
+P|53|Alquimista
+P|54|Mago(a) Branco(a)
+P|55|Mago(a) Negro(a)
+P|56|Místico(a)
+P|60|Gigas
+P|61|Cavaleiro(a)
+P|62|Serafino Mortal
+P|63|Arqueiro(a)
+P|64|Servo da Ordem
+P|65|Alto Serafino
+P|66|Mago(a) Negro(a)
+P|67|O Impuro
+P|68|Mago(a) Temporal
+P|69|O Indigno
+P|70|Místico(a)
+P|71|Evocador(a)
+P|72|Dragão Sagrado
+P|73|Serafino Astuto
+P|74|Escudeiro
+P|75|Alquimista
+P|76|Cavaleiro(a)
+P|77|Arqueiro(a)
+P|78|Monge
+P|79|Mago(a) Branco(a)
+P|80|Mago(a) Negro(a)
+P|81|Mago(a) Temporal
+P|82|Evocador(a)
+P|83|Ladrão(a)
+P|84|Orador(a)
+P|85|Místico(a)
+P|86|Geomante
+P|87|Dragoon
+P|88|Samurai
+P|89|Ninja
+P|90|Aritmético(a)
+P|91|Bardo
+P|92|Dançarina
+P|93|Mímico(a)
+P|94|Chocobo
+P|95|Chocobo Negro
+P|96|Chocobo Vermelho
+P|97|Goblin
+P|98|Goblin Negro
+P|99|Goblin Selvagem
+P|100|Bomba
+P|101|Grenada
+P|102|Explosivo
+P|103|Pantera Vermelha
+P|104|Coeurl
+P|105|Gato Vampírico
+P|106|Demônio Pisco
+P|107|Squidraken
+P|108|Devorador de Mentes
+P|109|Esqueleto
+P|110|Ossada
+P|111|Demônio Esquelético
+P|112|Fantasma
+P|113|Assombração
+P|114|Aparição
+P|115|Olho Flutuante
+P|116|Ahriman
+P|117|Praga Horrenda
+P|118|Ave Jura
+P|119|Falcão de Aço
+P|120|Basilisco
+P|121|Porco
+P|122|Suíno
+P|123|Javali Selvagem
+P|124|Dríade
+P|125|Treant
+P|126|Treant Ancião
+P|127|Minotáuro Verde
+P|128|Minotáuro
+P|129|Minotáuro Sagrado
+P|130|Malboro
+P|131|Ochu
+P|132|Malboro Gigante
+P|133|Behemoth
+P|134|Rei Behemoth
+P|135|Behemoth Negro
+P|136|Dragão
+P|137|Dragão Azul
+P|138|Dragão Vermelho
+P|139|Hidra
+P|140|Hidra Gigante
+P|141|Tiamate
+P|144|Byblos
+P|145|Autômato
+P|150|Exterminador
+P|151|Serpentáuro
+P|152|Dragão Sagrado
+P|153|Demônio Arcaico
+P|154|Demônio Última
+P|160|Caval.(a) Negro(a)
+P|161|Cavaleiro(a) Onion
+P|162|Pirata do Céu
+P|163|Caçador
+P|164|Cavaleiro(a) Onion
+P|165|Cavaleiro da Morte
+P|166|Templário
+P|167|Diácono
+P|168|Dragão Negro
